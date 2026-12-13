@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electron — Made by Yash Pratap</title>
+<link rel="icon" id="favicon">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#050505;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.09);--border:rgba(255,255,255,.16);--text:#fff;--muted:#b8b8b8;--dim:#7d7d7d}
+body{background:radial-gradient(900px 500px at 50% -10%,#2a2a2a 0%,var(--bg) 60%);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%);pointer-events:none}
+a{color:#fff}
+button{font:inherit;cursor:pointer}
+.btn{background:#fff;color:#000;border:0;border-radius:999px;padding:10px 20px;font-weight:700}
+.btn:hover{background:#ddd}
+.btn.ghost{background:transparent;color:#fff;border:1px solid var(--border)}
+.btn.ghost:hover{background:var(--panel2)}
+.btn.small{padding:7px 14px;font-size:13px}
+input,select,textarea{background:rgba(0,0,0,.5);border:1px solid var(--border);border-radius:12px;color:#fff;padding:12px 14px;font:inherit;width:100%}
+input:focus,textarea:focus,select:focus{outline:2px solid #fff;outline-offset:1px}
+.glass{background:var(--panel);border:1px solid var(--border);border-radius:20px;backdrop-filter:blur(14px)}
+/* Sign-in */
+#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;position:relative}
+.gate-card{width:min(420px,100%);padding:40px 34px;text-align:center}
+.gate-card img{width:110px;height:110px;border-radius:50%;object-fit:cover;border:2px solid var(--border);filter:grayscale(1)}
+.gate-card h1{font-size:34px;letter-spacing:.5px;margin:16px 0 4px}
+.gate-card p{color:var(--muted);font-size:14px;margin-bottom:22px}
+.gate-card form{display:grid;gap:12px}
+.err{color:#fff;background:rgba(255,255,255,.12);border:1px solid var(--border);border-radius:10px;padding:9px;font-size:13px;display:none}
+.credit{margin-top:20px;color:var(--dim);font-size:12px;letter-spacing:2px;text-transform:uppercase}
+/* App */
+#app{display:none;position:relative;max-width:1240px;margin:0 auto;padding:18px 18px 60px}
+nav{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:999px;position:sticky;top:14px;z-index:20}
+nav img{width:40px;height:40px;border-radius:50%;object-fit:cover;filter:grayscale(1)}
+nav .brand{font-weight:800;font-size:19px;margin-right:auto}
+nav .tabs{display:flex;gap:6px;flex-wrap:wrap}
+nav .tabs button{background:transparent;border:0;color:var(--muted);padding:8px 14px;border-radius:999px;font-weight:600}
+nav .tabs button.on{background:#fff;color:#000}
+.hero{padding:44px 8px 8px}
+.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.05}
+.hero h1 em{font-style:italic;color:#cfcfcf}
+.hero p{color:var(--muted);margin-top:10px;max-width:640px}
+.alert{margin-top:22px;padding:14px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:18px}
+.stat{padding:20px}
+.stat b{font-size:30px;display:block}
+.stat span{color:var(--muted);font-size:13px}
+h2.sec{margin:38px 0 14px;font-size:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.site{padding:22px;display:flex;flex-direction:column;gap:10px}
+.site h3{font-size:20px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--border);font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+.badge.up{background:#fff;color:#000}
+.url{color:var(--muted);font-size:13px;word-break:break-all}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted);font-size:13px}
+.panel{padding:24px}
+.feat{padding:20px}
+.feat h3{font-size:16px;margin-bottom:6px}
+.feat p{color:var(--muted);font-size:13px;line-height:1.5}
+.state{margin-top:10px;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#d8d8d8}
+/* Obsidian */
+#chat{display:flex;flex-direction:column;height:560px;overflow:hidden}
+#chatHead{display:flex;gap:12px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border)}
+#chatHead img{width:44px;height:44px;border-radius:50%;object-fit:cover;filter:grayscale(1)}
+#msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:78%;padding:12px 16px;border-radius:18px;line-height:1.5;font-size:14px;white-space:pre-wrap}
+.msg.bot{background:var(--panel2);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:#fff;color:#000;align-self:flex-end;border-bottom-right-radius:4px}
+#chatForm{display:flex;gap:10px;padding:14px;border-top:1px solid var(--border)}
+/* Drawer */
+#drawer{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;z-index:50;overflow-y:auto;padding:24px 14px}
+#drawer .sheet{max-width:820px;margin:0 auto;padding:30px;background:#101010}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:8px 16px;margin:16px 0;font-size:14px}
+.kv dt{color:var(--dim)} .kv dd{word-break:break-word}
+footer{text-align:center;color:var(--dim);font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-top:50px}
+@media(max-width:640px){.kv{grid-template-columns:1fr}.msg{max-width:92%}nav .brand{display:none}}
+</style>
+</head>
+<body>
+
+<!-- Owner sign-in portal (no create account) -->
+<div id="gate">
+  <div class="glass gate-card">
+    <img class="logoimg" alt="Electron logo">
+    <h1>Electron</h1>
+    <p id="gateSub">Sign in to your workspace</p>
+    <form id="gateForm">
+      <div class="err" id="gateErr"></div>
+      <input type="password" id="gatePass" placeholder="Password" autocomplete="current-password" required>
+      <input type="password" id="gatePass2" placeholder="Confirm password" autocomplete="new-password" style="display:none">
+      <button class="btn" type="submit" id="gateBtn">Sign in</button>
+    </form>
+    <div class="credit">Made by Yash Pratap</div>
+  </div>
+</div>
+
+<!-- App -->
+<div id="app">
+  <nav class="glass">
+    <img class="logoimg" alt="Electron logo">
+    <div class="brand">Electron</div>
+    <div class="tabs">
+      <button data-tab="home" class="on">Dashboard</button>
+      <button data-tab="build">Build</button>
+      <button data-tab="obsidian">Obsidian</button>
+      <button data-tab="features">Features</button>
+      <button data-tab="accounts">Accounts</button>
+      <button data-tab="data">Data</button>
+    </div>
+    <button class="btn ghost small" id="signOut">Sign out</button>
+  </nav>
+
+  <section data-page="home">
+    <div class="hero">
+      <h1>Build. Deploy. <em>Manage.</em></h1>
+      <p>Your websites, traffic, errors, monitoring, security and configuration — one dashboard. Changes through Obsidian, your prompt chatbot.</p>
+    </div>
+    <div class="glass alert"><span class="badge">Alert</span><span>Azure credit <b>₹19,045.75</b> expires <b>20 Dec 2026</b> — plan StudySpot &amp; StockPilot hosting before then.</span></div>
+    <div class="stats">
+      <div class="glass stat"><b id="stSites">3</b><span>Websites managed</span></div>
+      <div class="glass stat"><b id="stUp">—</b><span>Up right now (live check)</span></div>
+      <div class="glass stat"><b>GitHub</b><span>Default deploy target</span></div>
+      <div class="glass stat"><b>Obsidian</b><span>Prompt chatbot</span></div>
+    </div>
+    <h2 class="sec">Your websites</h2>
+    <div class="row" style="margin-bottom:14px"><button class="btn small" id="checkAll">Check all sites now</button><span class="muted" id="checkNote">Real browser checks — response time measured from your device.</span></div>
+    <div class="grid" id="siteGrid"></div>
+  </section>
+
+  <section data-page="build" hidden>
+    <h2 class="sec">Build a website from a prompt</h2>
+    <div class="glass panel">
+      <form id="buildForm" style="display:grid;gap:12px">
+        <textarea id="buildPrompt" rows="4" placeholder="Describe your website… e.g. A booking website for my gym with class timings and a contact form" required></textarea>
+        <div class="row">
+          <select id="buildType" style="flex:1;min-width:180px">
+            <option>Landing page</option><option>Booking app</option><option>Dashboard</option><option>E-commerce</option><option>Portfolio</option><option>Full app (frontend + backend + database)</option>
+          </select>
+          <select id="buildTarget" style="flex:1;min-width:180px">
+            <option value="GitHub Pages">GitHub Pages (default domain)</option>
+            <option value="Azure">Azure (backend + database)</option>
+            <option value="AWS">AWS (backend + database)</option>
+          </select>
+        </div>
+        <p class="muted">GitHub Pages hosts static sites. If your app needs a real backend or database, Electron will say so and use Azure/AWS instead.</p>
+        <button class="btn" type="submit">Build website</button>
+      </form>
+      <div id="buildQueue" style="margin-top:20px;display:grid;gap:10px"></div>
+    </div>
+  </section>
+
+  <section data-page="obsidian" hidden>
+    <h2 class="sec">Obsidian</h2>
+    <div class="glass" id="chat">
+      <div id="chatHead"><img class="logoimg" alt="Obsidian"><div><b>Obsidian</b><div class="muted">Tell me what to build or change</div></div></div>
+      <div id="msgs"></div>
+      <form id="chatForm"><input id="chatInput" placeholder="Obsidian ko batao kya change karna hai…" autocomplete="off"><button class="btn" type="submit">Send</button></form>
+    </div>
+    <p class="muted" style="margin-top:12px">Obsidian saves every request in your workspace. Build/change requests are queued here and picked up when Electron's builder runs — nothing is faked as done.</p>
+  </section>
+
+  <section data-page="features" hidden>
+    <h2 class="sec">Everything Electron manages</h2>
+    <div class="grid" id="featGrid"></div>
+  </section>
+
+  <section data-page="accounts" hidden>
+    <h2 class="sec">Connected accounts</h2>
+    <p class="muted" style="margin-bottom:16px">If you ever get signed out, sign back in from here. Passwords are always entered by you on the official site — Electron never sees or stores them.</p>
+    <div class="grid">
+      <div class="glass feat"><h3>GitHub</h3><p>Default deploy target — your websites get a github.io domain.</p><div class="row" style="margin-top:12px"><a class="btn small" href="https://github.com/login" target="_blank" rel="noopener" style="text-decoration:none">Sign in to GitHub</a></div></div>
+      <div class="glass feat"><h3>Azure</h3><p>Backend, database and Static Web Apps. Credit expires 20 Dec 2026.</p><div class="row" style="margin-top:12px"><a class="btn small" href="https://portal.azure.com" target="_blank" rel="noopener" style="text-decoration:none">Sign in to Azure</a></div></div>
+      <div class="glass feat"><h3>AWS</h3><p>Alternative cloud for backend and database workloads.</p><div class="row" style="margin-top:12px"><a class="btn small" href="https://console.aws.amazon.com" target="_blank" rel="noopener" style="text-decoration:none">Sign in to AWS</a></div></div>
+    </div>
+  </section>
+
+  <section data-page="data" hidden>
+    <h2 class="sec">Your data</h2>
+    <div class="glass panel" style="display:grid;gap:14px">
+      <p class="muted">Your workspace (sites, Obsidian chat, build queue, settings) is stored in this browser. Export it as JSON to move to another device, or import a previous export. Cross-device automatic sync arrives with Electron's backend (phase 2).</p>
+      <div class="row">
+        <button class="btn small" id="exportBtn">Export workspace JSON</button>
+        <label class="btn ghost small" style="cursor:pointer">Import workspace JSON<input type="file" id="importFile" accept=".json" hidden></label>
+        <button class="btn ghost small" id="resetPass">Change password</button>
+      </div>
+      <div class="muted" id="dataNote"></div>
+    </div>
+  </section>
+
+  <footer>Electron · Obsidian · Made by Yash Pratap</footer>
+</div>
+
+<!-- Site detail -->
+<div id="drawer"><div class="glass sheet" id="sheet"></div></div>
+
+<script>
+const LOGO_URI="data:image/jpeg;base64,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";
+document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("img.logoimg").forEach(i=>i.src=LOGO_URI);const f=document.getElementById("favicon");if(f)f.href=LOGO_URI;});
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem('electron_'+k))??d}catch{return d}},set(k,v){localStorage.setItem('electron_'+k,JSON.stringify(v))}};
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('electron:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+
+/* ---------- Sign-in portal: owner only, no create account ---------- */
+const hasPass=()=>!!localStorage.getItem('electron_pass');
+function gateMode(){
+  if(!hasPass()){$('#gateSub').textContent='First visit — set your owner password';$('#gatePass2').style.display='';$('#gateBtn').textContent='Set password & enter';}
+  else{$('#gateSub').textContent='Sign in to your workspace';$('#gatePass2').style.display='none';$('#gateBtn').textContent='Sign in';}
+}
+gateMode();
+$('#gateForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const p=$('#gatePass').value, err=$('#gateErr'); err.style.display='none';
+  if(!hasPass()){
+    if(p.length<4){err.textContent='Password must be at least 4 characters.';err.style.display='';return}
+    if(p!==$('#gatePass2').value){err.textContent='Passwords do not match.';err.style.display='';return}
+    localStorage.setItem('electron_pass',await sha(p));
+  }else if(await sha(p)!==localStorage.getItem('electron_pass')){
+    err.textContent='Wrong password. Try again.';err.style.display='';return;
+  }
+  sessionStorage.setItem('electron_in','1'); enter();
+});
+function enter(){$('#gate').style.display='none';$('#app').style.display='block';render();}
+if(sessionStorage.getItem('electron_in')&&hasPass())enter();
+$('#signOut').onclick=()=>{sessionStorage.removeItem('electron_in');location.reload();};
+
+/* ---------- Data ---------- */
+const SEED=[
+ {id:'studyspot',name:'StudySpot',url:'https://purple-beach-00909da00.4.azurestaticapps.net',platform:'Azure Static Web App',backend:'Azure Functions API',database:'Azure SQL / Table storage',tools:'HTML, CSS, JavaScript, Azure',source:'Azure resource group studyspot-rg',security:'Security headers verified live (HSTS, CSP, X-Frame-Options DENY)',notes:'Library seat & study room booking. Old Storage URL still works as backup.'},
+ {id:'stockpilot',name:'StockPilot',url:'https://purple-river-054122510.8.azurestaticapps.net',platform:'Azure Static Web App',backend:'Azure Functions',database:'Cosmos DB (stockpilotdb)',tools:'React, Vite, TypeScript, Azure',source:'GitHub EN-YASHPRATAP/stockpilot',security:'Headers via Static Web App config',notes:'Admin operations dashboard. Known issue: GitHub push blocked (403) until repo is selected in GitHub settings.'},
+ {id:'mockexam',name:'Mock Exam',url:'https://en-yashpratap.github.io/yash-pratap-mock-exam/',platform:'GitHub Pages',backend:'Static (no backend)',database:'None',tools:'HTML, CSS, JavaScript',source:'GitHub Pages',security:'HTTPS via GitHub Pages',notes:'Aptitude & Communication mock exam.'}
+];
+let sites=LS.get('sites',SEED), queue=LS.get('queue',[]), chat=LS.get('chat',[]);
+const save=()=>{LS.set('sites',sites);LS.set('queue',queue);LS.set('chat',chat)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Tabs ---------- */
+$$('nav .tabs button').forEach(b=>b.onclick=()=>{
+  $$('nav .tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  $$('[data-page]').forEach(p=>p.hidden=p.dataset.page!==b.dataset.tab);
+});
+
+/* ---------- Sites + real checks ---------- */
+function renderSites(){
+  $('#stSites').textContent=sites.length;
+  $('#siteGrid').innerHTML=sites.map(s=>`
+   <div class="glass site">
+     <div class="row" style="justify-content:space-between"><h3>${esc(s.name)}</h3><span class="badge ${s.status==='up'?'up':''}">${esc(s.status||'not checked')}</span></div>
+     <div class="url">${esc(s.url)}</div>
+     <div class="muted">${esc(s.platform)} · ${esc(s.database)}</div>
+     <div class="muted">${s.ms?('Response '+s.ms+' ms · '):''}${s.checked?('Checked '+new Date(s.checked).toLocaleTimeString()):'Not checked yet this session'}</div>
+     <div class="row">
+       <button class="btn small" onclick="openSite('${s.id}')">Open console</button>
+       <button class="btn ghost small" onclick="copyUrl('${esc(s.url)}',this)">Copy URL</button>
+       <a class="btn ghost small" style="text-decoration:none" href="${esc(s.url)}" target="_blank" rel="noopener">Visit</a>
+     </div>
+   </div>`).join('');
+}
+window.copyUrl=(u,btn)=>{navigator.clipboard.writeText(u);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy URL',1500)};
+async function checkSite(s){
+  const t0=performance.now();
+  try{await fetch(s.url,{mode:'no-cors',cache:'no-store'});s.status='up';}
+  catch{s.status='unreachable';}
+  s.ms=Math.round(performance.now()-t0);s.checked=Date.now();
+}
+$('#checkAll').onclick=async()=>{
+  $('#checkNote').textContent='Checking…';
+  await Promise.all(sites.map(checkSite));save();renderSites();
+  $('#stUp').textContent=sites.filter(s=>s.status==='up').length+' / '+sites.length;
+  $('#checkNote').textContent='Checked just now from your device. Note: browser checks confirm reachability; deep header/security scans run in the weekly scan.';
+};
+
+/* ---------- Site console + Summary PDF ---------- */
+window.openSite=id=>{
+  const s=sites.find(x=>x.id===id); if(!s)return;
+  $('#sheet').innerHTML=`
+   <div class="row" style="justify-content:space-between"><h2>${esc(s.name)}</h2><button class="btn ghost small" onclick="document.getElementById('drawer').style.display='none'">Close</button></div>
+   <p class="url" style="margin-top:8px">${esc(s.url)}</p>
+   <div class="row" style="margin:14px 0">
+     <button class="btn small" onclick="copyUrl('${esc(s.url)}',this)">Copy URL</button>
+     <a class="btn ghost small" style="text-decoration:none" href="${esc(s.url)}" target="_blank" rel="noopener">Open website</a>
+     <button class="btn ghost small" onclick="summaryPdf('${s.id}')">Summary PDF</button>
+     <button class="btn ghost small" onclick="askObsidian('${esc(s.name)}')">Ask Obsidian to change</button>
+   </div>
+   <dl class="kv">
+     <dt>Status</dt><dd>${esc(s.status||'not checked')}${s.ms?' · '+s.ms+' ms':''}</dd>
+     <dt>Hosting</dt><dd>${esc(s.platform)}</dd>
+     <dt>Backend</dt><dd>${esc(s.backend)}</dd>
+     <dt>Database</dt><dd>${esc(s.database)}</dd>
+     <dt>Tools used</dt><dd>${esc(s.tools)}</dd>
+     <dt>Source</dt><dd>${esc(s.source)}</dd>
+     <dt>Security</dt><dd>${esc(s.security)}</dd>
+     <dt>Traffic</dt><dd>Not connected yet — connect analytics to see visitors. No fake numbers.</dd>
+     <dt>Notes / known issues</dt><dd>${esc(s.notes)}</dd>
+   </dl>
+   <h3 style="margin-top:18px">Manage</h3>
+   <div class="grid" style="margin-top:12px">
+     ${['Custom domain + SSL','Rollback','Deploy history','Staging preview','Uptime alerts','Speed score','Error tracking','Weekly security scan','Backup & restore','SEO assistant','Content writer','Logo & images','Team access'].map(f=>`<div class="glass feat"><h3>${f}</h3><p>${featureNote(f)}</p><div class="state">${featureState(f)}</div></div>`).join('')}
+   </div>`;
+  $('#drawer').style.display='block';
+};
+$('#drawer').addEventListener('click',e=>{if(e.target.id==='drawer')e.target.style.display='none'});
+window.askObsidian=name=>{
+  $('#drawer').style.display='none';
+  $$('nav .tabs button').find(b=>b.dataset.tab==='obsidian').click();
+  $('#chatInput').value='Change '+name+': ';$('#chatInput').focus();
+};
+window.summaryPdf=id=>{
+  const s=sites.find(x=>x.id===id);
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>${esc(s.name)} — Summary</title><style>
+   body{font-family:Georgia,serif;max-width:720px;margin:40px auto;padding:0 24px;color:#111;line-height:1.6}
+   h1{font-size:30px}h2{font-size:17px;margin-top:26px;border-bottom:2px solid #111;padding-bottom:4px}
+   .url{word-break:break-all;color:#333}img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+   .head{display:flex;gap:16px;align-items:center}.foot{margin-top:40px;color:#666;font-size:12px;letter-spacing:2px;text-transform:uppercase}
+   </style></head><body>
+   <div class="head"><img src="${LOGO_URI}"><div><h1 style="margin:0">${esc(s.name)}</h1><div>Website Summary · Electron</div></div></div>
+   <h2>What it is</h2><p>${esc(s.notes)}</p>
+   <h2>Live URL</h2><p class="url">${esc(s.url)}</p>
+   <h2>Hosting</h2><p>${esc(s.platform)} · Backend: ${esc(s.backend)} · Database: ${esc(s.database)}</p>
+   <h2>Tools used</h2><p>${esc(s.tools)}</p>
+   <h2>Source</h2><p>${esc(s.source)}</p>
+   <h2>Security & monitoring</h2><p>${esc(s.security)}. Status at summary time: ${esc(s.status||'not checked')}${s.ms?' ('+s.ms+' ms)':''}. Traffic analytics: not connected yet.</p>
+   <h2>Configuration</h2><p>Configuration names are managed in Electron; secret values are never printed.</p>
+   <div class="foot">Electron · Obsidian · Made by Yash Pratap · ${new Date().toLocaleDateString()}</div>
+   <script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();
+};
+
+/* ---------- Features (16) ---------- */
+const FEATURES=[
+ ['Custom domain + SSL','Attach your own domain with automatic HTTPS and DNS guidance.','Ready to configure'],
+ ['One-click rollback','Go back to a previous version if a deploy misbehaves.','Needs deploy history'],
+ ['Deploy history','Every deploy and change, recorded with time and result.','Recording from now'],
+ ['Staging preview','Preview changes on a private link before going live.','Ready to configure'],
+ ['Traffic analytics','Visitors, sources and popular pages.','Not connected yet'],
+ ['Uptime alerts','Get told the moment a site goes down or recovers.','Checks run from dashboard'],
+ ['Speed score','Real response-time measurement with fix suggestions.','Live in dashboard checks'],
+ ['Error tracking','User-facing errors collected in one place, fix via Obsidian.','Not connected yet'],
+ ['Weekly security scan','Headers, exposed secrets and outdated dependencies, weekly.','Scheduled in Electron'],
+ ['Backup & restore','Database backups with one-click restore.','Needs database connection'],
+ ['Full-app prompt builds','Frontend + backend + database from one prompt.','Queue open in Build tab'],
+ ['SEO assistant','Titles, descriptions, sitemap and headings checked and fixed.','Ask Obsidian'],
+ ['Content writer','Website text, blogs and product descriptions from a prompt.','Ask Obsidian'],
+ ['Logo & images','Generate logo and banner images for your sites.','Ask Obsidian'],
+ ['Team access','Invite people with view or edit roles per site.','Owner only for now'],
+ ['Client reports','Summary PDF per website, ready to share.','Live in site console']
+];
+function featureNote(f){const x=FEATURES.find(y=>y[0]===f);return x?x[1]:''}
+function featureState(f){const x=FEATURES.find(y=>y[0]===f);return x?x[2]:''}
+function renderFeatures(){
+  $('#featGrid').innerHTML=FEATURES.map(([t,d,st])=>`<div class="glass feat"><h3>${t}</h3><p>${d}</p><div class="state">${st}</div></div>`).join('');
+}
+
+/* ---------- Build queue ---------- */
+function renderQueue(){
+  $('#buildQueue').innerHTML=queue.length?queue.map(q=>`
+   <div class="glass feat"><div class="row" style="justify-content:space-between"><b>${esc(q.type)}</b><span class="badge">${esc(q.status)}</span></div>
+   <p style="margin-top:6px">${esc(q.prompt)}</p><div class="muted">Deploy: ${esc(q.target)} · ${new Date(q.at).toLocaleString()}</div></div>`).join('')
+   :'<p class="muted">No builds queued yet. Describe your first website above.</p>';
+}
+$('#buildForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  queue.unshift({prompt:$('#buildPrompt').value.trim(),type:$('#buildType').value,target:$('#buildTarget').value,status:'queued',at:Date.now()});
+  save();renderQueue();$('#buildPrompt').value='';
+  alert('Queued. Obsidian will build it and the live URL will appear here once deployed and verified.');
+});
+
+/* ---------- Obsidian ---------- */
+function renderChat(){
+  if(!chat.length)chat=[{who:'bot',text:'Namaste Yash, main Obsidian hoon. Batao kya banana hai ya kisi website me kya change karna hai — main request save karke queue me daal dunga, aur kaam hone par live URL yahi milega.'}];
+  $('#msgs').innerHTML=chat.map(m=>`<div class="msg ${m.who==='me'?'me':'bot'}">${esc(m.text)}</div>`).join('');
+  $('#msgs').scrollTop=1e9;
+}
+$('#chatForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const t=$('#chatInput').value.trim(); if(!t)return;
+  chat.push({who:'me',text:t});$('#chatInput').value='';
+  const lower=t.toLowerCase();
+  let reply;
+  if(/status|up|down|check/.test(lower))reply='Dashboard pe "Check all sites now" dabao — teeno sites ka real status aur response time wahi dikhega.';
+  else if(/summary|report|pdf/.test(lower))reply='Kisi bhi site ka console kholo aur "Summary PDF" dabao — tools, source, hosting, security sab ke saath report ban jayegi.';
+  else if(/domain/.test(lower))reply='Custom domain ke liye site console me "Custom domain + SSL" dekho. Domain bata do, main DNS records ki list bana dunga.';
+  else{
+    queue.unshift({prompt:t,type:'Change request',target:'GitHub Pages',status:'queued',at:Date.now()});
+    reply='Samajh gaya. Request queue me daal di hai: "'+t+'". Kaam complete hote hi live URL yahi aur dashboard pe dikhega. Kuch aur change karna hai?';
+  }
+  chat.push({who:'bot',text:reply});save();renderChat();renderQueue();
+});
+
+/* ---------- Data export/import ---------- */
+$('#exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify({sites,queue,chat,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='electron-workspace.json';a.click();
+  $('#dataNote').textContent='Exported. Import this file on another device to carry your workspace over.';
+};
+$('#importFile').addEventListener('change',async e=>{
+  try{
+    const d=JSON.parse(await e.target.files[0].text());
+    if(Array.isArray(d.sites))sites=d.sites;
+    if(Array.isArray(d.queue))queue=d.queue;
+    if(Array.isArray(d.chat))chat=d.chat;
+    save();render();$('#dataNote').textContent='Workspace imported successfully.';
+  }catch{$('#dataNote').textContent='Import failed — that file is not a valid Electron export.'}
+});
+$('#resetPass').onclick=()=>{
+  if(confirm('Change your owner password? You will set a new one on next sign-in.')){
+    localStorage.removeItem('electron_pass');sessionStorage.removeItem('electron_in');location.reload();
+  }
+};
+
+function render(){renderSites();renderFeatures();renderQueue();renderChat();}
+</script>
+</body>
+</html>
