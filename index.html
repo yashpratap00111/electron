@@ -381,7 +381,7 @@ $('#buildForm').addEventListener('submit',e=>{
   alert('Queued. Obsidian will build it and the live URL will appear here once deployed and verified.');
 });
 
-/* ---------- Obsidian v3 AI (obsidian-v3-ai-live) ---------- */
+/* ---------- Obsidian v4 AI (obsidian-v4-ai-live) ---------- */
 /*OBSIDIAN-CORE-START*/
 function obsidianParse(raw,siteNames){
   const t=String(raw||'').trim(), low=t.toLowerCase();
@@ -449,13 +449,20 @@ async function obAI(t){
     +'Never claim a website was built/deployed unless it is in the queue. Azure credit ₹19,045.75 expires 20 Dec 2026.';
   const hist=chat.slice(-9).map(m=>({role:m.who==='me'?'user':'assistant',content:String(m.text).slice(0,1200)}));
   const messages=[{role:'system',content:sys},...hist];
+  /* Kilo gateway: anonymous free models, CORS *, 200 req/hour per IP (verified live).
+     Pollinations/LLM7 kept as later fallbacks (daily IP limits). */
+  const kilo='https://ai-gateway.kilo.ai/api/v1/chat/completions';
   const endpoints=[
-    {url:'https://text.pollinations.ai/openai',body:{model:'openai',messages}},
-    {url:'https://api.llm7.io/v1/chat/completions',body:{model:'default',messages}}
+    {url:kilo,body:{model:'nvidia/nemotron-3.5-lightning:free',messages,max_tokens:900,reasoning:{exclude:true}}},
+    {url:kilo,body:{model:'openrouter/free',messages,max_tokens:900,reasoning:{exclude:true}}},
+    {url:kilo,body:{model:'recursive/flint-v1.1:free',messages,max_tokens:900,reasoning:{exclude:true}}},
+    {url:kilo,body:{model:'kilo-auto/free',messages,max_tokens:900,reasoning:{exclude:true}}},
+    {url:'https://text.pollinations.ai/openai',body:{model:'openai',messages,max_tokens:900}},
+    {url:'https://api.llm7.io/v1/chat/completions',body:{model:'default',messages,max_tokens:900}}
   ];
   for(const ep of endpoints){
     try{
-      const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),45000);
+      const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),60000);
       const r=await fetch(ep.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ep.body),signal:ctl.signal});
       clearTimeout(timer);
       if(!r.ok)continue;
