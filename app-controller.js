@@ -37,6 +37,8 @@
       if (Engine.online) await Engine.api('/api/owner/logout', 'POST', {});
     } catch {}
     Vault.wipeSession();
+    sessionStorage.removeItem('electron_zt_sid');
+    sessionStorage.removeItem('electron_zt_csrf');
     // Completely destroy the authenticated #app DOM from the page!
     const root = document.getElementById('mountRoot');
     if (root) root.innerHTML = '';

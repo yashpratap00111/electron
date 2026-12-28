@@ -507,7 +507,7 @@ function setSecurityHeaders(res, isLiveApp = false) {
   if (!isLiveApp) {
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' http://127.0.0.1:* http://localhost:* https:; frame-src 'self' blob: data: https:; frame-ancestors 'none'; base-uri 'self'; object-src 'none';"
+      "default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' blob: http://127.0.0.1:* http://localhost:* https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' http://127.0.0.1:* http://localhost:* https:; frame-src 'self' blob: data: http://127.0.0.1:* http://localhost:* https:; frame-ancestors 'none'; base-uri 'self'; object-src 'none';"
     );
   } else {
     res.setHeader(
@@ -1164,7 +1164,17 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && url.pathname === '/api/owner/shell') {
       const shellHtml = fs.readFileSync(path.join(ROOT_DIR, 'app-shell.html'), 'utf8');
-      return sendJson(res, 200, { ok: true, html: shellHtml, csrfToken: ownerSession.csrf_token });
+      const bundleJs = [
+        fs.readFileSync(path.join(ROOT_DIR, 'builder.js'), 'utf8'),
+        fs.readFileSync(path.join(ROOT_DIR, 'obsidian.js'), 'utf8'),
+        fs.readFileSync(path.join(ROOT_DIR, 'app-controller.js'), 'utf8')
+      ].join('\n;\n');
+      return sendJson(res, 200, {
+        ok: true,
+        html: shellHtml,
+        bundleJs,
+        csrfToken: ownerSession.csrf_token
+      });
     }
 
     if (req.method === 'GET' && (url.pathname === '/blueprint' || url.pathname === '/Electron_Blueprint.html')) {

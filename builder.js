@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  const LOCAL_ENGINE_URL = (location.hostname === '127.0.0.1' || location.hostname === 'localhost') && location.port === '4747'
+  const LOCAL_ENGINE_URL = (location.hostname === '127.0.0.1' || location.hostname === 'localhost')
     ? ''
     : 'http://127.0.0.1:4747';
 

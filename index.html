@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' http://127.0.0.1:* http://localhost:* https:; frame-src 'self' blob: data: https:; object-src 'none'; base-uri 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' blob: http://127.0.0.1:* http://localhost:* https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' http://127.0.0.1:* http://localhost:* https:; frame-src 'self' blob: data: http://127.0.0.1:* http://localhost:* https:; object-src 'none'; base-uri 'self';">
 <title>Electron — Zero-Trust Full-Stack AI Platform · Yash Pratap</title>
 <link rel="icon" id="favicon">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -258,7 +258,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--coral);b
 (function () {
   'use strict';
 
-  const ENGINE_BASE = (location.hostname === '127.0.0.1' || location.hostname === 'localhost') && location.port === '4747'
+  const ENGINE_BASE = (location.hostname === '127.0.0.1' || location.hostname === 'localhost')
     ? ''
     : 'http://127.0.0.1:4747';
   const AUTHORIZED_GITHUB_OWNER = 'yashpratap00111';
@@ -279,50 +279,76 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--coral);b
     el.style.display = 'block';
   }
 
-  function loadScriptSequential(src) {
-    return new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = src;
-      s.onload = resolve;
-      s.onerror = () => reject(new Error('Failed to load protected module: ' + src));
-      document.body.appendChild(s);
-    });
+  function runInlineModule(codeStr) {
+    const s = document.createElement('script');
+    s.textContent = codeStr;
+    document.body.appendChild(s);
   }
 
-  async function mountAuthenticatedApp({ shellHtml, csrfToken = '', sessionToken = '', remoteBoot = null }) {
+  async function mountAuthenticatedApp({ shellHtml, bundleJs = '', csrfToken = '', sessionToken = '', remoteBoot = null }) {
     window.__ELECTRON_CSRF__ = csrfToken;
     window.__ELECTRON_SID__ = sessionToken;
     window.__ELECTRON_REMOTE_BOOT__ = remoteBoot;
+    if (sessionToken) sessionStorage.setItem('electron_zt_sid', sessionToken);
+    if (csrfToken) sessionStorage.setItem('electron_zt_csrf', csrfToken);
 
     $('mountRoot').innerHTML = shellHtml;
+    const appNode = document.getElementById('app');
+    if (!appNode) throw new Error('Application shell failed to mount.');
+    appNode.style.display = 'block';
     $('gate').style.display = 'none';
 
-    const prefix = gateMode === 'remote-owner' ? '.' : ENGINE_BASE;
-    await loadScriptSequential(`${prefix}/builder.js`);
-    await loadScriptSequential(`${prefix}/obsidian.js`);
-    await loadScriptSequential(`${prefix}/app-controller.js`);
+    try {
+      if (bundleJs) {
+        runInlineModule(bundleJs);
+      } else {
+        for (const mod of ['./builder.js', './obsidian.js', './app-controller.js']) {
+          const res = await fetch(mod, { cache: 'no-store' });
+          if (!res.ok) throw new Error('Could not load ' + mod);
+          runInlineModule(await res.text());
+        }
+      }
+    } catch (err) {
+      $('mountRoot').innerHTML = '';
+      $('gate').style.display = 'flex';
+      throw err;
+    }
   }
 
   async function fetchServerShell(csrfToken, sessionToken) {
+    const sid = sessionToken || sessionStorage.getItem('electron_zt_sid') || '';
     const headers = {};
-    if (sessionToken) headers['X-Electron-Session'] = sessionToken;
+    if (sid) headers['X-Electron-Session'] = sid;
     const r = await fetch(`${ENGINE_BASE}/api/owner/shell`, { credentials: 'include', headers });
-    if (!r.ok) throw new Error('Server refused shell access (HTTP ' + r.status + ')');
+    if (!r.ok) {
+      sessionStorage.removeItem('electron_zt_sid');
+      sessionStorage.removeItem('electron_zt_csrf');
+      throw new Error('Session expired or unauthorized (HTTP ' + r.status + ')');
+    }
     const d = await r.json();
-    await mountAuthenticatedApp({ shellHtml: d.html, csrfToken: d.csrfToken || csrfToken, sessionToken });
+    await mountAuthenticatedApp({
+      shellHtml: d.html,
+      bundleJs: d.bundleJs || '',
+      csrfToken: d.csrfToken || csrfToken,
+      sessionToken: sid
+    });
   }
 
   async function checkGateState() {
     try {
       const ctl = new AbortController();
       const t = setTimeout(() => ctl.abort(), 2800);
-      const r = await fetch(`${ENGINE_BASE}/api/owner/status`, { credentials: 'include', signal: ctl.signal });
+      const savedSid = sessionStorage.getItem('electron_zt_sid') || '';
+      const headers = savedSid ? { 'X-Electron-Session': savedSid } : {};
+      const r = await fetch(`${ENGINE_BASE}/api/owner/status`, { credentials: 'include', headers, signal: ctl.signal });
       clearTimeout(t);
       if (r.ok) {
         const st = await r.json();
         if (st.authenticated) {
-          await fetchServerShell(st.csrfToken, '');
-          return;
+          try {
+            await fetchServerShell(st.csrfToken, savedSid);
+            return;
+          } catch {}
         }
         if (!st.sealed) {
           gateMode = 'pc-setup';
