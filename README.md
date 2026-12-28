@@ -1,20 +1,25 @@
-# Electron
+# Electron v5 — Full-Stack AI Web Platform
 
-AI automation app by **Yash Pratap** — builds websites from a prompt, deploys them
-(GitHub Pages by default, Azure/AWS for backend + database), and manages traffic,
-errors, monitoring, security and configuration in one dashboard. Changes happen
-through **Obsidian**, the prompt chatbot.
+**Made by Yash Pratap** — Build, secure, preview, and deploy complete full-stack web applications (Frontend + Node.js API + MongoDB + OWASP Security) from a single prompt, operated by **Obsidian v5**, an autonomous tool-calling AI engineer and bug fixer.
 
-## Live app
+## Live Hosted Control Plane
 https://yashpratap00111.github.io/electron/
 
-## How updates work
-This repo is the live app. Every push to `main` updates the hosted Electron
-automatically via GitHub Pages — no reinstall needed on any device.
+## Dual-Mode Architecture (Cloud Web + Local PC Engine)
 
-## Sign-in
-Owner-only. First visit sets the owner password (stored hashed in the browser);
-after that it is sign-in only. There is no create-account option.
-Workspace data lives in browser storage with JSON export/import to move devices.
+1. **Local PC Full-Stack Engine (`node server.js` / `start-electron.cmd`):**
+   - Runs natively on Windows/macOS/Linux (Node.js 22+, zero mandatory `npm install` packages).
+   - **Real PC Disk Storage:** Writes complete multi-file projects (`index.html`, `styles.css`, `app.js`, `server.js`, `schema.json`, `Dockerfile`, `staticwebapp.config.json`, `.github/workflows/deploy.yml`) directly to `workspace/projects/<app-id>/`.
+   - **MongoDB Document Engine + MongoDB Atlas Connector:** Built-in MongoDB-compatible document collections persisted in SQLite WAL (`workspace/data/electron.db`) with seamless live connection to **MongoDB Atlas (`mongodb+srv://...`)**.
+   - **Live Full-Stack Hosting (`/live/<app-id>/`):** Hosts every generated app with PBKDF2-SHA512 + HMAC-SHA256 JWT authentication, MongoDB CRUD REST endpoints, sliding-window IP rate limiting, NoSQL/XSS payload sanitization, and OWASP headers (`CSP`, `HSTS`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`).
+   - **12-Point OWASP Security Scanner & Auto-Hardener:** Real server-side HTTP/TLS header audit + static code secret/XSS/NoSQLi analysis + one-click vulnerability patching.
+   - **Cloud & CLI Connectors:** Auto-detects `gh` (GitHub), `az` (Azure), and `aws` (AWS) CLIs + AES-256-GCM Encrypted Browser Vault.
 
-Made by Yash Pratap
+2. **Browser Standalone Mode (GitHub Pages):**
+   - Runs anywhere in the browser using an **In-Browser Virtual Express + IndexedDB MongoDB Runtime**, Chrome/Edge **File System Access API (`Mount PC Folder`)**, and direct **GitHub REST API** repo creation & Pages deployment.
+
+## Quick Start (Local PC Engine)
+```bash
+node server.js
+# Or double-click start-electron.cmd on Windows (opens http://127.0.0.1:4747)
+```

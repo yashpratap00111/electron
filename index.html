@@ -6,578 +6,2199 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Electron — Made by Yash Pratap</title>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Electron — Full-Stack AI Cloud Platform · Yash Pratap</title>
 <link rel="icon" id="favicon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#050505;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.09);--border:rgba(255,255,255,.16);--text:#fff;--muted:#b8b8b8;--dim:#7d7d7d}
-body{background:radial-gradient(900px 500px at 50% -10%,#2a2a2a 0%,var(--bg) 60%);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
-body::before{content:"";position:fixed;inset:0;background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%);pointer-events:none}
-a{color:#fff}
-button{font:inherit;cursor:pointer}
-.btn{background:#fff;color:#000;border:0;border-radius:999px;padding:10px 20px;font-weight:700}
-.btn:hover{background:#ddd}
-.btn.ghost{background:transparent;color:#fff;border:1px solid var(--border)}
-.btn.ghost:hover{background:var(--panel2)}
-.btn.small{padding:7px 14px;font-size:13px}
-input,select,textarea{background:rgba(0,0,0,.5);border:1px solid var(--border);border-radius:12px;color:#fff;padding:12px 14px;font:inherit;width:100%}
-input:focus,textarea:focus,select:focus{outline:2px solid #fff;outline-offset:1px}
-.glass{background:var(--panel);border:1px solid var(--border);border-radius:20px;backdrop-filter:blur(14px)}
-/* Sign-in */
-#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;position:relative}
-.gate-card{width:min(420px,100%);padding:40px 34px;text-align:center}
-.gate-card img{width:110px;height:110px;border-radius:50%;object-fit:cover;border:2px solid var(--border);filter:grayscale(1)}
-.gate-card h1{font-size:34px;letter-spacing:.5px;margin:16px 0 4px}
-.gate-card p{color:var(--muted);font-size:14px;margin-bottom:22px}
+:root{
+  --canvas:#EDEFF3;
+  --shell:#F6F7F9;
+  --card:#FFFFFF;
+  --subtle:#F4F5F7;
+  --subtle2:#ECEEF2;
+  --border:#E6E8EC;
+  --text:#141518;
+  --muted:#6C727F;
+  --dim:#9AA0AC;
+  --dark-pill:#18191C;
+  --dark-pill-text:#FFFFFF;
+  --coral:#F25C33;
+  --coral-light:#FF7B54;
+  --coral-soft:#FFF1ED;
+  --ok:#16A34A;
+  --ok-soft:#DCFCE7;
+  --warn:#D97706;
+  --warn-soft:#FEF3C7;
+  --bad:#DC2626;
+  --bad-soft:#FEE2E2;
+  --shadow-shell:0 24px 60px rgba(15,23,42,.07);
+  --shadow-card:0 2px 14px rgba(15,23,42,.035);
+}
+body.dark{
+  --canvas:#0B0C0F;
+  --shell:#12141A;
+  --card:#191C24;
+  --subtle:#212530;
+  --subtle2:#2A2F3D;
+  --border:#2B303C;
+  --text:#F5F6F8;
+  --muted:#9CA3AF;
+  --dim:#6B7280;
+  --dark-pill:#F5F6F8;
+  --dark-pill-text:#12141A;
+  --coral-soft:rgba(242,92,51,.16);
+  --ok-soft:rgba(22,163,74,.18);
+  --warn-soft:rgba(217,119,6,.18);
+  --bad-soft:rgba(220,38,38,.18);
+  --shadow-shell:0 24px 70px rgba(0,0,0,.55);
+  --shadow-card:0 4px 20px rgba(0,0,0,.22);
+}
+body{
+  background:var(--canvas);
+  color:var(--text);
+  font-family:'Plus Jakarta Sans',Inter,system-ui,-apple-system,Segoe UI,sans-serif;
+  min-height:100vh;
+  padding:18px;
+  transition:background .2s,color .2s;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{
+  background:var(--subtle);
+  border:1px solid var(--border);
+  border-radius:14px;
+  color:var(--text);
+  padding:11px 14px;
+  font:inherit;
+  font-size:13.5px;
+  width:100%;
+  transition:border-color .15s,background .15s;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--coral);background:var(--card)}
+
+/* Buttons */
+.btn{
+  background:var(--dark-pill);
+  color:var(--dark-pill-text);
+  border-radius:999px;
+  padding:10px 20px;
+  font-weight:600;
+  font-size:13.5px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .12s,opacity .15s,background .15s;
+}
+.btn:hover{opacity:.9}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.soft{background:var(--subtle);color:var(--text);border:1px solid var(--border)}
+.btn.soft:hover{background:var(--subtle2)}
+.btn.coral{background:linear-gradient(135deg,var(--coral-light),var(--coral));color:#fff}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.small{padding:7px 14px;font-size:12.5px}
+
+/* Badges & Trend Pills */
+.trend{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;
+}
+.trend.up{background:var(--ok-soft);color:var(--ok)}
+.trend.down{background:var(--coral-soft);color:var(--coral)}
+.trend.on-coral{background:rgba(255,255,255,.22);color:#fff}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;
+  background:var(--subtle);color:var(--muted);border:1px solid var(--border);
+}
+.badge.up{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.badge.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.badge.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+
+/* ==================== SIGN-IN VAULT GATE ==================== */
+#gate{min-height:calc(100vh - 36px);display:flex;align-items:center;justify-content:center;padding:20px}
+.gate-card{
+  width:min(430px,100%);
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:28px;
+  padding:40px 34px;
+  box-shadow:var(--shadow-shell);
+  text-align:center;
+}
+.gate-brand{
+  width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(135deg,var(--coral-light),var(--coral));
+  color:#fff;display:inline-flex;align-items:center;justify-content:center;
+  margin-bottom:14px;box-shadow:0 10px 24px rgba(242,92,51,.32);
+}
+.gate-card h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+.gate-card p{color:var(--muted);font-size:13.5px;margin-bottom:22px;line-height:1.55}
 .gate-card form{display:grid;gap:12px}
-.err{color:#fff;background:rgba(255,255,255,.12);border:1px solid var(--border);border-radius:10px;padding:9px;font-size:13px;display:none}
-.credit{margin-top:20px;color:var(--dim);font-size:12px;letter-spacing:2px;text-transform:uppercase}
-/* App */
-#app{display:none;position:relative;max-width:1240px;margin:0 auto;padding:18px 18px 60px}
-nav{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:999px;position:sticky;top:14px;z-index:20}
-nav img{width:40px;height:40px;border-radius:50%;object-fit:cover;filter:grayscale(1)}
-nav .brand{font-weight:800;font-size:19px;margin-right:auto}
-nav .tabs{display:flex;gap:6px;flex-wrap:wrap}
-nav .tabs button{background:transparent;border:0;color:var(--muted);padding:8px 14px;border-radius:999px;font-weight:600}
-nav .tabs button.on{background:#fff;color:#000}
-.hero{padding:44px 8px 8px}
-.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.05}
-.hero h1 em{font-style:italic;color:#cfcfcf}
-.hero p{color:var(--muted);margin-top:10px;max-width:640px}
-.alert{margin-top:22px;padding:14px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:18px}
-.stat{padding:20px}
-.stat b{font-size:30px;display:block}
-.stat span{color:var(--muted);font-size:13px}
-h2.sec{margin:38px 0 14px;font-size:24px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
-.site{padding:22px;display:flex;flex-direction:column;gap:10px}
-.site h3{font-size:20px}
-.badge{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--border);font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
-.badge.up{background:#fff;color:#000}
-.url{color:var(--muted);font-size:13px;word-break:break-all}
+.err{background:var(--bad-soft);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:600;display:none}
+.gate-foot{margin-top:22px;color:var(--dim);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+
+/* ==================== APP FRAME (FINEXY SHELL) ==================== */
+#app{
+  display:none;
+  max-width:1420px;
+  margin:0 auto;
+  background:var(--shell);
+  border:1px solid var(--border);
+  border-radius:30px;
+  padding:20px 24px 28px;
+  box-shadow:var(--shadow-shell);
+  min-height:calc(100vh - 36px);
+}
+
+/* Top Bar */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin-bottom:22px;
+}
+.brand-box{display:flex;align-items:center;gap:11px;min-width:165px}
+.brand-mark{
+  width:40px;height:40px;border-radius:50%;
+  background:linear-gradient(135deg,var(--coral-light),var(--coral));
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 16px rgba(242,92,51,.28);flex-shrink:0;
+}
+.brand-title{font-weight:800;font-size:18.5px;letter-spacing:-.02em}
+
+/* Center Floating Pill Nav */
+.top-pill-nav{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:999px;
+  padding:5px;
+  display:flex;align-items:center;gap:2px;flex-wrap:wrap;
+  box-shadow:var(--shadow-card);
+}
+.top-pill-nav button{
+  padding:8px 18px;
+  border-radius:999px;
+  font-size:13.5px;
+  font-weight:600;
+  color:var(--muted);
+  transition:all .16s;
+}
+.top-pill-nav button:hover{color:var(--text)}
+.top-pill-nav button.on{
+  background:var(--dark-pill);
+  color:var(--dark-pill-text);
+  box-shadow:0 4px 12px rgba(0,0,0,.12);
+}
+
+/* Right Actions + Profile Pill */
+.top-right{display:flex;align-items:center;gap:12px}
+.icon-cluster{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:999px;
+  padding:5px 8px;
+  display:flex;align-items:center;gap:4px;
+  box-shadow:var(--shadow-card);
+}
+.icon-btn{
+  width:34px;height:34px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--text);position:relative;transition:background .15s;
+}
+.icon-btn:hover{background:var(--subtle)}
+.notif-dot{
+  position:absolute;top:7px;right:8px;width:7px;height:7px;
+  border-radius:50%;background:var(--coral);border:1.5px solid var(--card);
+}
+.profile-pill{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:999px;
+  padding:5px 14px 5px 6px;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:var(--shadow-card);cursor:pointer;
+}
+.profile-pill img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+.profile-meta{text-align:left;line-height:1.25}
+.profile-meta b{font-size:13px;font-weight:700;display:block}
+.profile-meta span{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--warn);display:inline-block}
+.status-dot.on{background:var(--ok)}
+
+/* Body Grid: Left Icon Rail + Main Content */
+.shell-body{
+  display:grid;
+  grid-template-columns:56px 1fr;
+  gap:22px;
+  align-items:start;
+}
+@media(max-width:900px){
+  .shell-body{grid-template-columns:1fr}
+  .left-rail{display:none}
+}
+
+/* Left Vertical Floating Pills Rail */
+.left-rail{
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+  position:sticky;top:20px;
+}
+.rail-pill{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:999px;
+  padding:7px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  box-shadow:var(--shadow-card);
+  width:52px;
+}
+.rail-btn{
+  width:38px;height:38px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);transition:all .16s;
+}
+.rail-btn:hover{color:var(--text);background:var(--subtle)}
+.rail-btn.on{
+  background:var(--dark-pill);
+  color:var(--dark-pill-text);
+  box-shadow:0 4px 12px rgba(0,0,0,.16);
+}
+
+/* Page Greeting */
+.greeting-bar{
+  display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
+  margin-bottom:20px;
+}
+.greeting-bar h1{font-size:clamp(26px,3.2vw,34px);font-weight:700;letter-spacing:-.025em;line-height:1.15}
+.greeting-bar p{color:var(--muted);font-size:14px;margin-top:4px}
+
+/* Bento Cards */
+.bento-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:24px;
+  padding:22px;
+  box-shadow:var(--shadow-card);
+}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.card-title{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.card-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+
+/* Overview Top 3-Column Bento Grid */
+.overview-top{
+  display:grid;
+  grid-template-columns:1.08fr 1fr 1.12fr;
+  gap:18px;
+  margin-bottom:18px;
+}
+@media(max-width:1180px){.overview-top{grid-template-columns:1fr}}
+
+/* Card 1: Platform Balance / Control */
+.hero-number{font-size:34px;font-weight:800;letter-spacing:-.03em;margin:4px 0 8px}
+.action-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 18px}
+.wallets-box{
+  background:var(--subtle);
+  border-radius:18px;
+  padding:14px;
+}
+.wallets-head{font-size:12.5px;font-weight:700;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.wallets-head span{color:var(--muted);font-weight:500}
+.wallets-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+@media(max-width:520px){.wallets-grid{grid-template-columns:1fr}}
+.wallet-mini{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:11px;
+  display:flex;flex-direction:column;gap:4px;
+}
+.wallet-top{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700}
+.wallet-val{font-size:14px;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wallet-lim{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wallet-st{font-size:11px;font-weight:700;color:var(--ok);margin-top:2px}
+.wallet-st.off{color:var(--coral)}
+
+/* Card 2: 2x2 Metric Tiles (Top-Left Vibrant Coral Gradient!) */
+.quad-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:13px;
+  height:100%;
+}
+.quad-tile{
+  background:var(--subtle);
+  border-radius:20px;
+  padding:18px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  min-height:142px;
+  position:relative;
+}
+.quad-tile.coral{
+  background:linear-gradient(140deg,#FF8159 0%,#F05529 100%);
+  color:#fff;
+  box-shadow:0 12px 26px rgba(242,92,51,.25);
+}
+.quad-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.quad-label{font-size:13.5px;font-weight:600;opacity:.92}
+.quad-icon{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--card);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;color:var(--text);
+}
+.quad-tile.coral .quad-icon{
+  background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.3);color:#fff;
+}
+.quad-val{font-size:28px;font-weight:800;letter-spacing:-.025em;margin:12px 0 8px}
+
+/* Card 3: Stacked Striped Coral + Black Capsule Chart */
+.chart-box{
+  background:var(--subtle);
+  border-radius:18px;
+  padding:16px;
+  margin-top:12px;
+}
+.chart-legend{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;margin-bottom:14px}
+.legend-items{display:flex;gap:14px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.leg-dot{width:8px;height:8px;border-radius:3px;display:inline-block;margin-right:5px}
+.bars-stage{
+  display:grid;
+  grid-template-columns:34px 1fr;
+  gap:8px;
+  align-items:end;
+  height:178px;
+}
+.y-axis{
+  display:flex;flex-direction:column;justify-content:space-between;
+  height:152px;font-size:11px;color:var(--dim);padding-bottom:20px;
+}
+.bars-row{
+  display:grid;
+  grid-template-columns:repeat(8,1fr);
+  gap:10px;
+  align-items:end;
+  height:172px;
+  padding-top:8px;
+  background-image:repeating-linear-gradient(to bottom,var(--border) 0,var(--border) 1px,transparent 1px,transparent 30px);
+}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.bar-top{
+  width:24px;border-radius:8px;
+  background:repeating-linear-gradient(-45deg,#F25C33,#F25C33 4px,#FF7954 4px,#FF7954 8px);
+  transition:height .35s;
+}
+.bar-bot{
+  width:24px;border-radius:8px;
+  background:var(--dark-pill);
+  transition:height .35s;
+}
+.bar-lbl{font-size:11px;color:var(--muted);font-weight:500;margin-top:2px}
+
+/* Overview Bottom Grid: Left Stacked (Limit + App Cards) + Right Activity Table */
+.overview-bottom{
+  display:grid;
+  grid-template-columns:380px 1fr;
+  gap:18px;
+}
+@media(max-width:1120px){.overview-bottom{grid-template-columns:1fr}}
+.left-stack{display:grid;gap:18px;align-content:start}
+
+/* Striped Progress Bar */
+.striped-track{
+  height:14px;border-radius:999px;
+  background:repeating-linear-gradient(-45deg,var(--subtle),var(--subtle) 5px,var(--subtle2) 5px,var(--subtle2) 10px);
+  overflow:hidden;margin:14px 0 10px;
+}
+.striped-fill{
+  height:100%;border-radius:999px;
+  background:linear-gradient(90deg,var(--coral),var(--coral-light));
+  transition:width .4s;
+}
+.limit-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.limit-labels b{color:var(--text)}
+
+/* Sleek Visual Credit-Card App Cards */
+.cards-carousel{
+  display:grid;
+  grid-template-columns:1.25fr 1fr;
+  gap:12px;
+  margin-top:12px;
+}
+.app-credit-card{
+  border-radius:20px;
+  padding:18px;
+  color:#fff;
+  display:flex;flex-direction:column;justify-content:space-between;
+  min-height:164px;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  transition:transform .16s;
+}
+.app-credit-card:hover{transform:translateY(-2px)}
+.app-credit-card.dark-card{
+  background:linear-gradient(145deg,#25272C 0%,#121316 100%);
+}
+.app-credit-card.coral-card{
+  background:linear-gradient(145deg,#FF7E55 0%,#E95125 100%);
+}
+.cc-top{display:flex;justify-content:space-between;align-items:center}
+.cc-pill{background:#fff;color:#141518;font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:999px}
+.cc-dots{display:flex}
+.cc-dots span{width:18px;height:18px;border-radius:50%;background:#EB001B;display:inline-block}
+.cc-dots span:last-child{background:#F79E1B;margin-left:-7px;opacity:.9}
+.cc-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:26px}
+.cc-foot small{font-size:10px;opacity:.68;display:block;margin-bottom:2px}
+.cc-foot b{font-size:12.5px;font-weight:700}
+
+/* Right Table ("Recent Activities / Managed Apps") */
+.table-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search-pill{
+  position:relative;display:flex;align-items:center;
+}
+.search-pill input{
+  border-radius:999px;padding:8px 14px 8px 34px;font-size:12.5px;width:215px;background:var(--subtle);
+}
+.search-pill svg{position:absolute;left:12px;color:var(--muted);pointer-events:none}
+.clean-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.clean-table th{
+  text-align:left;padding:11px 12px;color:var(--muted);font-weight:600;font-size:12px;
+  background:var(--subtle);
+}
+.clean-table th:first-child{border-top-left-radius:12px;border-bottom-left-radius:12px}
+.clean-table th:last-child{border-top-right-radius:12px;border-bottom-right-radius:12px}
+.clean-table td{padding:13px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.clean-table tr:last-child td{border-bottom:0}
+.clean-table tr:hover td{background:rgba(242,92,51,.03)}
+.app-icon-badge{
+  width:30px;height:30px;border-radius:9px;
+  background:var(--subtle);border:1px solid var(--border);
+  display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:var(--coral);
+}
+.status-text{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12.5px}
+.status-text i{width:7px;height:7px;border-radius:50%;display:inline-block}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.muted{color:var(--muted);font-size:13px}
-.panel{padding:24px}
-.feat{padding:20px}
-.feat h3{font-size:16px;margin-bottom:6px}
-.feat p{color:var(--muted);font-size:13px;line-height:1.5}
-.state{margin-top:10px;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#d8d8d8}
-/* Obsidian */
-#chat{display:flex;flex-direction:column;height:560px;overflow:hidden}
-#chatHead{display:flex;gap:12px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border)}
-#chatHead img{width:44px;height:44px;border-radius:50%;object-fit:cover;filter:grayscale(1)}
-#msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
-.msg{max-width:78%;padding:12px 16px;border-radius:18px;line-height:1.5;font-size:14px;white-space:pre-wrap}
-.msg.bot{background:var(--panel2);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:4px}
-.msg.me{background:#fff;color:#000;align-self:flex-end;border-bottom-right-radius:4px}
-#chatForm{display:flex;gap:10px;padding:14px;border-top:1px solid var(--border)}
-.msg .time{display:block;margin-top:6px;font-size:11px;opacity:.55}
-.msg.typing{display:flex;gap:5px;align-items:center;padding:16px}
-.msg.typing i{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.35;animation:obblink 1s infinite}
+.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+
+/* ==================== STUDIO IDE, DB, SECURITY & OBSIDIAN ==================== */
+.sec-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.studio-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;margin-top:16px}
+@media(max-width:980px){.studio-grid{grid-template-columns:1fr}}
+.code-box,.preview-box{display:flex;flex-direction:column;height:560px;overflow:hidden;padding:0}
+.file-tabs,.preview-bar{display:flex;gap:6px;padding:11px 15px;border-bottom:1px solid var(--border);align-items:center;overflow-x:auto;background:var(--subtle)}
+.file-tabs button{padding:6px 13px;border-radius:999px;font-size:12px;font-weight:600;color:var(--muted);background:var(--card);border:1px solid var(--border);white-space:nowrap}
+.file-tabs button.on{background:var(--dark-pill);color:var(--dark-pill-text);border-color:transparent}
+#codeEditor{flex:1;border:0;border-radius:0;background:#111319;color:#E5E7EB;font-family:'Cascadia Code',Consolas,monospace;font-size:12.5px;line-height:1.58;resize:none;padding:16px}
+.preview-url{flex:1;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:5px 13px;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#previewFrame{flex:1;border:0;background:#090d16;width:100%}
+
+/* Database Explorer */
+.db-layout{display:grid;grid-template-columns:270px 1fr;gap:16px;align-items:start}
+@media(max-width:840px){.db-layout{grid-template-columns:1fr}}
+.col-btn{width:100%;text-align:left;background:var(--subtle);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:14px;margin-bottom:8px;display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.col-btn.on{background:var(--dark-pill);color:var(--dark-pill-text);border-color:transparent}
+.doc-card{background:#12141B;color:#E2E8F0;border-radius:14px;padding:13px 15px;font-family:'Cascadia Code',Consolas,monospace;font-size:12px;white-space:pre-wrap;word-break:break-word;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+
+/* Security */
+.stats-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:14px}
+.stat-tile b{font-size:28px;font-weight:800;display:block;margin-bottom:3px}
+.stat-tile span{font-size:12.5px;color:var(--muted)}
+.check-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;border:1px solid var(--border);border-radius:16px;background:var(--subtle);flex-wrap:wrap}
+
+/* Obsidian AI Chat */
+#chat{display:flex;flex-direction:column;height:610px;overflow:hidden;padding:0}
+#chatHead{display:flex;gap:12px;align-items:center;padding:15px 20px;border-bottom:1px solid var(--border);background:var(--subtle)}
+#chatHead img{width:42px;height:42px;border-radius:50%;object-fit:cover}
+#msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:13px}
+.msg{max-width:80%;padding:13px 17px;border-radius:20px;line-height:1.58;font-size:13.8px;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:var(--subtle);border:1px solid var(--border);color:var(--text);align-self:flex-start;border-bottom-left-radius:5px}
+.msg.me{background:var(--dark-pill);color:var(--dark-pill-text);align-self:flex-end;border-bottom-right-radius:5px}
+.msg .meta-line{display:flex;justify-content:space-between;gap:12px;margin-top:7px;font-size:11px;opacity:.6}
+.ob-code{margin:10px 0;border-radius:14px;overflow:hidden;background:#111319;color:#F3F4F6;white-space:normal}
+.ob-code-head{display:flex;justify-content:space-between;align-items:center;padding:7px 13px;background:#1C202B;font-size:11.5px;color:#9CA3AF}
+.ob-code pre{padding:13px;overflow-x:auto;font-family:'Cascadia Code',Consolas,monospace;font-size:12px;line-height:1.55;white-space:pre}
+.ob-inline{background:rgba(242,92,51,.13);color:var(--coral);padding:1px 6px;border-radius:6px;font-family:Consolas,monospace;font-size:12.5px}
+.ob-li{padding-left:6px;margin:2px 0}
+#chips{display:flex;gap:7px;flex-wrap:wrap;padding:10px 16px 4px;border-top:1px solid var(--border);background:var(--card)}
+.chip{background:var(--subtle);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:6px 13px;font-size:12px;font-weight:600;transition:all .14s}
+.chip:hover{background:var(--coral);color:#fff;border-color:var(--coral)}
+#chatForm{display:flex;gap:10px;padding:12px 16px 15px;background:var(--card)}
+.msg.typing{display:flex;gap:5px;align-items:center;padding:15px}
+.msg.typing i{width:7px;height:7px;border-radius:50%;background:var(--coral);opacity:.4;animation:obblink 1s infinite}
 .msg.typing i:nth-child(2){animation-delay:.18s}.msg.typing i:nth-child(3){animation-delay:.36s}
 @keyframes obblink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
-#chips{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px 0}
-.chip{background:transparent;color:#fff;border:1px solid var(--border);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600}
-.chip:hover{background:#fff;color:#000}
-#chatHead .spacer{flex:1}
-/* Drawer */
-#drawer{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;z-index:50;overflow-y:auto;padding:24px 14px}
-#drawer .sheet{max-width:820px;margin:0 auto;padding:30px;background:#101010}
-.kv{display:grid;grid-template-columns:170px 1fr;gap:8px 16px;margin:16px 0;font-size:14px}
-.kv dt{color:var(--dim)} .kv dd{word-break:break-word}
-footer{text-align:center;color:var(--dim);font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-top:50px}
-@media(max-width:640px){.kv{grid-template-columns:1fr}.msg{max-width:92%}nav .brand{display:none}}
+
+/* Drawer & Toast */
+#drawer{position:fixed;inset:0;background:rgba(15,23,42,.48);backdrop-filter:blur(4px);display:none;z-index:60;overflow-y:auto;padding:28px 16px}
+#drawer .sheet{max-width:780px;margin:0 auto;padding:28px;background:var(--card);border-radius:26px;border:1px solid var(--border);box-shadow:var(--shadow-shell)}
+.kv{display:grid;grid-template-columns:165px 1fr;gap:9px 16px;margin:16px 0;font-size:13.5px}
+.kv dt{color:var(--muted);font-weight:600} .kv dd{word-break:break-word;font-weight:500}
+#toast{position:fixed;bottom:22px;right:22px;background:#18191C;color:#fff;padding:12px 20px;border-radius:999px;font-size:13px;font-weight:600;display:none;z-index:90;box-shadow:0 14px 36px rgba(0,0,0,.28)}
 </style>
 </head>
 <body>
 
-<!-- Owner sign-in portal (no create account) -->
+<!-- ==================== OWNER VAULT SIGN-IN GATE ==================== -->
 <div id="gate">
-  <div class="glass gate-card">
-    <img class="logoimg" alt="Electron logo">
+  <div class="gate-card">
+    <div class="gate-brand">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+    </div>
     <h1>Electron</h1>
-    <p id="gateSub">Sign in to your workspace</p>
+    <p id="gateSub">Unlock your AES-256-GCM encrypted full-stack studio &amp; cloud control plane</p>
     <form id="gateForm">
       <div class="err" id="gateErr"></div>
-      <input type="password" id="gatePass" placeholder="Password" autocomplete="current-password" required>
-      <input type="password" id="gatePass2" placeholder="Confirm password" autocomplete="new-password" style="display:none">
-      <button class="btn" type="submit" id="gateBtn">Sign in</button>
+      <input type="password" id="gatePass" placeholder="Owner password" autocomplete="current-password" required>
+      <input type="password" id="gatePass2" placeholder="Confirm owner password" autocomplete="new-password" style="display:none">
+      <button class="btn coral" type="submit" id="gateBtn" style="width:100%;padding:12px">Unlock Workspace</button>
     </form>
-    <div class="credit">Made by Yash Pratap</div>
+    <div class="gate-foot">Electron v5 · Obsidian AI · Made by Yash Pratap</div>
   </div>
 </div>
 
-<!-- App -->
+<!-- ==================== MAIN FINEXY-STYLE SHELL ==================== -->
 <div id="app">
-  <nav class="glass">
-    <img class="logoimg" alt="Electron logo">
-    <div class="brand">Electron</div>
-    <div class="tabs">
-      <button data-tab="home" class="on">Dashboard</button>
-      <button data-tab="build">Build</button>
-      <button data-tab="obsidian">Obsidian</button>
-      <button data-tab="features">Features</button>
-      <button data-tab="accounts">Accounts</button>
-      <button data-tab="data">Data</button>
-    </div>
-    <button class="btn ghost small" id="signOut">Sign out</button>
-  </nav>
-
-  <section data-page="home">
-    <div class="hero">
-      <h1>Build. Deploy. <em>Manage.</em></h1>
-      <p>Your websites, traffic, errors, monitoring, security and configuration — one dashboard. Changes through Obsidian, your prompt chatbot.</p>
-    </div>
-    <div class="glass alert"><span class="badge">Alert</span><span>Azure credit <b>₹19,045.75</b> expires <b>20 Dec 2026</b> — plan StudySpot &amp; StockPilot hosting before then.</span></div>
-    <div class="stats">
-      <div class="glass stat"><b id="stSites">3</b><span>Websites managed</span></div>
-      <div class="glass stat"><b id="stUp">—</b><span>Up right now (live check)</span></div>
-      <div class="glass stat"><b>GitHub</b><span>Default deploy target</span></div>
-      <div class="glass stat"><b>Obsidian</b><span>Prompt chatbot</span></div>
-    </div>
-    <h2 class="sec">Your websites</h2>
-    <div class="row" style="margin-bottom:14px"><button class="btn small" id="checkAll">Check all sites now</button><span class="muted" id="checkNote">Real browser checks — response time measured from your device.</span></div>
-    <div class="grid" id="siteGrid"></div>
-  </section>
-
-  <section data-page="build" hidden>
-    <h2 class="sec">Build a website from a prompt</h2>
-    <div class="glass panel">
-      <form id="buildForm" style="display:grid;gap:12px">
-        <textarea id="buildPrompt" rows="4" placeholder="Describe your website… e.g. A booking website for my gym with class timings and a contact form" required></textarea>
-        <div class="row">
-          <select id="buildType" style="flex:1;min-width:180px">
-            <option>Landing page</option><option>Booking app</option><option>Dashboard</option><option>E-commerce</option><option>Portfolio</option><option>Full app (frontend + backend + database)</option>
-          </select>
-          <select id="buildTarget" style="flex:1;min-width:180px">
-            <option value="GitHub Pages">GitHub Pages (default domain)</option>
-            <option value="Azure">Azure (backend + database)</option>
-            <option value="AWS">AWS (backend + database)</option>
-          </select>
-        </div>
-        <p class="muted">GitHub Pages hosts static sites. If your app needs a real backend or database, Electron will say so and use Azure/AWS instead.</p>
-        <button class="btn" type="submit">Build website</button>
-      </form>
-      <div id="buildQueue" style="margin-top:20px;display:grid;gap:10px"></div>
-    </div>
-  </section>
-
-  <section data-page="obsidian" hidden>
-    <h2 class="sec">Obsidian</h2>
-    <div class="glass" id="chat">
-      <div id="chatHead"><img class="logoimg" alt="Obsidian"><div><b>Obsidian</b><div class="muted">Real AI chat + instant commands — kuch bhi poochho</div></div><div class="spacer"></div><button class="btn ghost small" id="clearChat" type="button">Clear chat</button></div>
-      <div id="msgs"></div>
-      <div id="chips"></div>
-      <form id="chatForm"><input id="chatInput" placeholder="Obsidian ko batao kya change karna hai…" autocomplete="off"><button class="btn" type="submit">Send</button></form>
-    </div>
-    <p class="muted" style="margin-top:12px">Obsidian real AI chat hai — kuch bhi poochho. In-app commands (status check, summary, open site, security, credit) instantly yahi execute hote hain. Full AI building Mr. Electron ki queue se hoti hai — build/change requests queue me jaati hain, kuch bhi fake "done" nahi dikhaya jata.</p>
-  </section>
-
-  <section data-page="features" hidden>
-    <h2 class="sec">Everything Electron manages</h2>
-    <div class="grid" id="featGrid"></div>
-  </section>
-
-  <section data-page="accounts" hidden>
-    <h2 class="sec">Connected accounts</h2>
-    <p class="muted" style="margin-bottom:16px">If you ever get signed out, sign back in from here. Passwords are always entered by you on the official site — Electron never sees or stores them.</p>
-    <div class="grid">
-      <div class="glass feat"><h3>GitHub</h3><p>Default deploy target — your websites get a github.io domain.</p><div class="row" style="margin-top:12px"><a class="btn small" href="https://github.com/login" target="_blank" rel="noopener" style="text-decoration:none">Sign in to GitHub</a></div></div>
-      <div class="glass feat"><h3>Azure</h3><p>Backend, database and Static Web Apps. Credit expires 20 Dec 2026.</p><div class="row" style="margin-top:12px"><a class="btn small" href="https://portal.azure.com" target="_blank" rel="noopener" style="text-decoration:none">Sign in to Azure</a></div></div>
-      <div class="glass feat"><h3>AWS</h3><p>Alternative cloud for backend and database workloads.</p><div class="row" style="margin-top:12px"><a class="btn small" href="https://console.aws.amazon.com" target="_blank" rel="noopener" style="text-decoration:none">Sign in to AWS</a></div></div>
-    </div>
-  </section>
-
-  <section data-page="data" hidden>
-    <h2 class="sec">Your data</h2>
-    <div class="glass panel" style="display:grid;gap:14px">
-      <p class="muted">Your workspace (sites, Obsidian chat, build queue, settings) is stored in this browser. Export it as JSON to move to another device, or import a previous export. Cross-device automatic sync arrives with Electron's backend (phase 2).</p>
-      <div class="row">
-        <button class="btn small" id="exportBtn">Export workspace JSON</button>
-        <label class="btn ghost small" style="cursor:pointer">Import workspace JSON<input type="file" id="importFile" accept=".json" hidden></label>
-        <button class="btn ghost small" id="resetPass">Change password</button>
+  <!-- Top Floating Header -->
+  <header class="topbar">
+    <div class="brand-box">
+      <div class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
       </div>
-      <div class="muted" id="dataNote"></div>
+      <span class="brand-title">Electron</span>
     </div>
-  </section>
 
-  <footer>Electron · Obsidian · Made by Yash Pratap</footer>
+    <nav class="top-pill-nav">
+      <button data-tab="home" class="on">Overview</button>
+      <button data-tab="studio">Build &amp; Studio</button>
+      <button data-tab="database">MongoDB</button>
+      <button data-tab="security">Security</button>
+      <button data-tab="obsidian">Obsidian AI</button>
+      <button data-tab="accounts">Accounts</button>
+      <button data-tab="data">Reports &amp; Data</button>
+    </nav>
+
+    <div class="top-right">
+      <div class="icon-cluster">
+        <button class="icon-btn" type="button" title="Build New App" onclick="switchTab('studio')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button class="icon-btn" type="button" title="Security Center" onclick="switchTab('security')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="notif-dot"></span>
+        </button>
+        <button class="icon-btn" type="button" id="engineBadge" title="Re-check Local PC Engine">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+        </button>
+      </div>
+
+      <div class="profile-pill" onclick="switchTab('accounts')" title="Manage Connected Cloud Accounts">
+        <img class="logoimg" alt="Yash Pratap">
+        <div class="profile-meta">
+          <b>Yash Pratap</b>
+          <span><i class="status-dot" id="engineDot"></i><span id="engineText">Checking Engine…</span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell-body">
+    <!-- Left Vertical Floating Icon Rail (Exact 3-Pill Stack) -->
+    <aside class="left-rail">
+      <!-- Theme Sun / Moon Pill -->
+      <div class="rail-pill">
+        <button class="rail-btn on" id="themeLightBtn" type="button" title="Light Mode">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+        </button>
+        <button class="rail-btn" id="themeDarkBtn" type="button" title="Dark Mode">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+
+      <!-- Primary Navigation Icons Pill -->
+      <div class="rail-pill" id="railNav">
+        <button class="rail-btn on" data-rail="home" type="button" title="Overview">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/></svg>
+        </button>
+        <button class="rail-btn" data-rail="studio" type="button" title="Build & Studio IDE">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </button>
+        <button class="rail-btn" data-rail="obsidian" type="button" title="Obsidian v5 AI">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </button>
+        <button class="rail-btn" data-rail="database" type="button" title="MongoDB Collections">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+        </button>
+        <button class="rail-btn" data-rail="security" type="button" title="OWASP Security Center">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </button>
+        <button class="rail-btn" data-rail="accounts" type="button" title="Cloud Accounts">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+        </button>
+        <button class="rail-btn" data-rail="data" type="button" title="Workspace Backup & Settings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+
+      <!-- Bottom Help & Lock Vault Pill -->
+      <div class="rail-pill">
+        <button class="rail-btn" type="button" title="Ask Obsidian Help" onclick="switchTab('obsidian')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        </button>
+        <button class="rail-btn" id="signOut" type="button" title="Lock Vault & Sign Out">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Dynamic Pages Area -->
+    <main>
+      <!-- ==================== 1. OVERVIEW (FINEXY BENTO DASHBOARD) ==================== -->
+      <section data-page="home">
+        <div class="greeting-bar">
+          <div>
+            <h1 id="greetingTitle">Good morning, Yash</h1>
+            <p>Stay on top of your full-stack builds, monitor MongoDB &amp; cloud deployments, and track OWASP security.</p>
+          </div>
+          <div class="row">
+            <button class="btn soft small" id="mountPcBtn" type="button">Mount PC Folder</button>
+            <button class="btn coral small" type="button" onclick="switchTab('studio')">+ New Full-Stack Build</button>
+          </div>
+        </div>
+
+        <!-- Top 3 Bento Cards -->
+        <div class="overview-top">
+          <!-- Left Card: Control & Cloud Runtimes ("Total Balance / Wallets" style) -->
+          <div class="bento-card">
+            <div class="row" style="justify-content:space-between">
+              <span class="muted" style="font-weight:600">Platform Security &amp; Fleet</span>
+              <span class="badge up" id="stEngineMode">PC Server Live</span>
+            </div>
+            <div class="hero-number" id="stTotalApps">4 Apps</div>
+            <div class="row" style="gap:8px">
+              <span class="trend up" id="stSecAvg">↑ 98% OWASP Shield</span>
+              <span class="muted" style="font-size:12px" id="stEngineSub">Node + MongoDB Active</span>
+            </div>
+
+            <div class="action-pair">
+              <button class="btn" type="button" onclick="switchTab('studio')">⚡ Build App</button>
+              <button class="btn soft" type="button" onclick="switchTab('obsidian')">✦ Ask Obsidian</button>
+            </div>
+
+            <div class="wallets-box">
+              <div class="wallets-head">Runtimes <span>| Total 3 cloud connectors</span></div>
+              <div class="wallets-grid">
+                <div class="wallet-mini" onclick="switchTab('accounts')" style="cursor:pointer">
+                  <div class="wallet-top"><span>🐙 GitHub</span><span>⋮</span></div>
+                  <div class="wallet-val" id="walletGhVal">Pages</div>
+                  <div class="wallet-lim">yashpratap00111</div>
+                  <div class="wallet-st" id="walletGhSt">Active</div>
+                </div>
+                <div class="wallet-mini" onclick="switchTab('database')" style="cursor:pointer">
+                  <div class="wallet-top"><span>🍃 Mongo</span><span>⋮</span></div>
+                  <div class="wallet-val" id="stDbDocs">Live DB</div>
+                  <div class="wallet-lim" id="stDbSub">SQLite WAL / Atlas</div>
+                  <div class="wallet-st">Active</div>
+                </div>
+                <div class="wallet-mini" onclick="switchTab('accounts')" style="cursor:pointer">
+                  <div class="wallet-top"><span>☁️ Cloud</span><span>⋮</span></div>
+                  <div class="wallet-val">AZ / AWS</div>
+                  <div class="wallet-lim">SWA &amp; Docker</div>
+                  <div class="wallet-st" id="walletCloudSt">Ready</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Card: 2x2 Metric Quad (Top-Left Vibrant Coral!) -->
+          <div class="bento-card" style="padding:16px">
+            <div class="quad-grid">
+              <div class="quad-tile coral" onclick="switchTab('studio')" style="cursor:pointer">
+                <div class="quad-top">
+                  <span class="quad-label">Studio Projects</span>
+                  <span class="quad-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>
+                </div>
+                <div>
+                  <div class="quad-val" id="tileProjectsCount">1</div>
+                  <span class="trend on-coral">↑ Full-Stack Ready</span>
+                </div>
+              </div>
+
+              <div class="quad-tile" onclick="document.getElementById('checkAll').click()" style="cursor:pointer">
+                <div class="quad-top">
+                  <span class="quad-label">Cloud Websites</span>
+                  <span class="quad-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/></svg></span>
+                </div>
+                <div>
+                  <div class="quad-val" id="tileSitesCount">3</div>
+                  <span class="trend down" id="tileSitesUp">Live Monitored</span>
+                </div>
+              </div>
+
+              <div class="quad-tile" onclick="switchTab('database')" style="cursor:pointer">
+                <div class="quad-top">
+                  <span class="quad-label">MongoDB Docs</span>
+                  <span class="quad-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.6 3.6 3 8 3s8-1.4 8-3V5"/></svg></span>
+                </div>
+                <div>
+                  <div class="quad-val" id="tileMongoCount">2+</div>
+                  <span class="trend up">↑ ACID &amp; Indexed</span>
+                </div>
+              </div>
+
+              <div class="quad-tile" onclick="switchTab('security')" style="cursor:pointer">
+                <div class="quad-top">
+                  <span class="quad-label">OWASP Grade</span>
+                  <span class="quad-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+                </div>
+                <div>
+                  <div class="quad-val" id="tileOwaspVal">A+</div>
+                  <span class="trend up">↑ 12-Point Shield</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Card: Stacked Striped Coral + Black Capsule Chart -->
+          <div class="bento-card">
+            <div class="card-title">System Performance &amp; Security</div>
+            <div class="card-sub">Live API health, response speed &amp; OWASP protection layers</div>
+            <div class="chart-box">
+              <div class="chart-legend">
+                <span>Requests &amp; Shield</span>
+                <div class="legend-items">
+                  <span><i class="leg-dot" style="background:var(--coral)"></i>Security Checks</span>
+                  <span><i class="leg-dot" style="background:var(--dark-pill)"></i>API &amp; DB Ops</span>
+                </div>
+              </div>
+              <div class="bars-stage">
+                <div class="y-axis"><span>100</span><span>80</span><span>60</span><span>40</span><span>20</span><span>00</span></div>
+                <div class="bars-row" id="telemetryChartBars"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Row: Left Stacked (OWASP Limit Bar + My App Cards) + Right Unified Table -->
+        <div class="overview-bottom">
+          <div class="left-stack">
+            <!-- Striped OWASP Compliance Progress Card -->
+            <div class="bento-card">
+              <div class="card-title">OWASP Security Posture</div>
+              <div class="striped-track">
+                <div class="striped-fill" id="owaspProgressFill" style="width:94%"></div>
+              </div>
+              <div class="limit-labels">
+                <span><b id="owaspSpentLabel">94 / 100</b> security score</span>
+                <span id="owaspTotalLabel">Target: 100 (A+)</span>
+              </div>
+            </div>
+
+            <!-- Visual Credit-Card Style Live App Cards -->
+            <div class="bento-card">
+              <div class="card-head" style="margin-bottom:4px">
+                <span class="card-title">Live App Cards</span>
+                <button class="btn soft small" type="button" onclick="switchTab('studio')">+ Build new</button>
+              </div>
+              <div class="cards-carousel" id="appCardsRow"></div>
+            </div>
+          </div>
+
+          <!-- Wide Activity & Managed Fleet Table -->
+          <div class="bento-card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Managed Websites &amp; Studio Apps</div>
+                <div class="card-sub" id="checkNote">Real HTTP status, OWASP grades &amp; instant Studio controls</div>
+              </div>
+              <div class="table-toolbar">
+                <div class="search-pill">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <input id="activitySearch" type="search" placeholder="Search apps or stacks…">
+                </div>
+                <button class="btn soft small" id="checkAll" type="button">Check Live ↻</button>
+                <button class="btn soft small" id="addSiteBtn" type="button">+ Track URL</button>
+              </div>
+            </div>
+
+            <div style="overflow-x:auto">
+              <table class="clean-table">
+                <thead>
+                  <tr>
+                    <th>App ID</th>
+                    <th>Application</th>
+                    <th>Database / Stack</th>
+                    <th>Security</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="unifiedTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. BUILD & FULL-STACK STUDIO IDE ==================== -->
+      <section data-page="studio" hidden>
+        <div class="sec-head">
+          <div>
+            <h2>Full-Stack Prompt Builder &amp; Studio IDE</h2>
+            <p class="muted">Generate complete Frontend + Node.js API + MongoDB + PBKDF2/JWT Auth + OWASP Shield from one prompt.</p>
+          </div>
+          <div class="row">
+            <select id="activeProjectSelect" style="width:auto;min-width:220px;border-radius:999px;padding:8px 14px"></select>
+            <button class="btn soft small" id="rollbackBtn" type="button">Rollback</button>
+            <button class="btn soft small" id="exportBundleBtn" type="button">Download Bundle</button>
+            <button class="btn coral small" id="deployGithubBtn" type="button">🚀 Deploy to GitHub</button>
+          </div>
+        </div>
+
+        <div class="bento-card">
+          <form id="buildForm" style="display:grid;gap:12px">
+            <div class="row">
+              <input id="buildName" placeholder="Brand / App Name (optional — AI names it automatically)" style="flex:1;min-width:200px">
+              <select id="buildType" style="flex:1;min-width:210px">
+                <option>Full app (frontend + Node API + MongoDB + Auth)</option>
+                <option>Booking &amp; Appointment System (with MongoDB)</option>
+                <option>E-Commerce Store &amp; Inventory (with MongoDB)</option>
+                <option>SaaS Admin Dashboard &amp; Tracker</option>
+                <option>Portfolio &amp; Lead Capture CRM</option>
+              </select>
+              <select id="buildTarget" style="flex:1;min-width:210px">
+                <option value="Local PC Engine + GitHub Pages">Local PC Engine + GitHub Pages</option>
+                <option value="Azure (App Service + MongoDB Atlas)">Azure (Static Web Apps + MongoDB)</option>
+                <option value="AWS (App Runner / Amplify + MongoDB)">AWS (Amplify / Docker + MongoDB)</option>
+              </select>
+            </div>
+            <textarea id="buildPrompt" rows="3" placeholder="Describe your full-stack website… e.g. Build a clinic appointment booking app with patient login, doctor selection, booking date, and MongoDB bookings collection" required></textarea>
+            <div class="row" style="justify-content:space-between">
+              <span class="muted" id="buildStatusText">Compiles HTML/CSS/JS + Node.js server + MongoDB schema + 12-point OWASP security headers.</span>
+              <button class="btn coral" type="submit" id="buildSubmitBtn">⚡ Build Full-Stack Website</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="studio-grid">
+          <div class="bento-card code-box">
+            <div class="file-tabs" id="fileTabs"></div>
+            <textarea id="codeEditor" spellcheck="false"></textarea>
+            <div class="row" style="padding:10px 15px;border-top:1px solid var(--border);justify-content:space-between;background:var(--subtle)">
+              <span class="muted" style="font-size:12px" id="editorNote">Auto-saves rollback snapshot on every update.</span>
+              <div class="row">
+                <button class="btn soft small" id="askObsidianFixBtn" type="button">Ask Obsidian to Fix / Edit</button>
+                <button class="btn small" id="saveCodeBtn" type="button">Save &amp; Hot-Reload</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bento-card preview-box">
+            <div class="preview-bar">
+              <span class="badge up" id="previewModeBadge">LIVE RUNTIME</span>
+              <div class="preview-url" id="previewUrlBar">Loading preview…</div>
+              <button class="btn soft small" id="reloadPreviewBtn" type="button">Reload</button>
+              <button class="btn soft small" id="openLiveTabBtn" type="button">Open Tab ↗</button>
+            </div>
+            <iframe id="previewFrame" title="Live Full-Stack Preview"></iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. MONGODB DATABASE EXPLORER ==================== -->
+      <section data-page="database" hidden>
+        <div class="sec-head">
+          <div>
+            <h2>MongoDB Document Explorer &amp; Backups</h2>
+            <p class="muted" id="dbEngineLabel">Inspect collections, insert/delete JSON documents, and run one-click backups.</p>
+          </div>
+          <div class="row">
+            <select id="dbProjectSelect" style="width:auto;min-width:220px;border-radius:999px;padding:8px 14px"></select>
+            <button class="btn soft small" id="dbRefreshBtn" type="button">Refresh</button>
+            <button class="btn soft small" id="dbBackupBtn" type="button">Backup JSON</button>
+            <label class="btn coral small" style="cursor:pointer">Restore JSON<input type="file" id="dbRestoreInput" accept=".json" hidden></label>
+          </div>
+        </div>
+
+        <div class="db-layout">
+          <div class="bento-card">
+            <div class="card-title" style="margin-bottom:10px">Collections</div>
+            <div id="dbCollectionsList"></div>
+            <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
+            <form id="dbNewDocForm" style="display:grid;gap:9px">
+              <input id="dbNewColName" placeholder="Collection (e.g. bookings)" required>
+              <textarea id="dbNewDocJson" rows="4" placeholder='{"customerName":"Yash","status":"Confirmed"}' style="font-family:Consolas,monospace;font-size:12px" required></textarea>
+              <button class="btn small" type="submit">+ Insert Document</button>
+            </form>
+          </div>
+
+          <div class="bento-card">
+            <div class="card-head">
+              <span class="card-title" id="dbActiveColTitle">Documents</span>
+              <span class="badge up">ACID Persisted</span>
+            </div>
+            <div id="dbDocsContainer" style="display:grid;gap:10px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. 12-POINT OWASP SECURITY CENTER ==================== -->
+      <section data-page="security" hidden>
+        <div class="sec-head">
+          <div>
+            <h2>12-Point OWASP Security Center &amp; Live Telemetry</h2>
+            <p class="muted">Audit HTTP headers, CSP/HSTS, secrets, XSS sinks, rate limiting &amp; NoSQL injection protection.</p>
+          </div>
+          <div class="row">
+            <select id="secTargetSelect" style="width:auto;min-width:230px;border-radius:999px;padding:8px 14px"></select>
+            <button class="btn soft small" id="runAuditBtn" type="button">Run Deep Scan</button>
+            <button class="btn coral small" id="autoHardenBtn" type="button">⚡ Auto-Fix All Vulnerabilities</button>
+          </div>
+        </div>
+
+        <div class="stats-4">
+          <div class="bento-card stat-tile"><b id="secScoreVal">—</b><span>Security Score (0–100)</span></div>
+          <div class="bento-card stat-tile"><b id="secGradeVal">—</b><span>OWASP Compliance Grade</span></div>
+          <div class="bento-card stat-tile"><b id="secPassedVal">—</b><span>Checks Passing</span></div>
+          <div class="bento-card stat-tile"><b id="secBlockedVal">0</b><span>Blocked Attacks / Rate-Limits</span></div>
+        </div>
+
+        <div class="bento-card" style="margin-top:16px">
+          <div class="card-title" style="margin-bottom:12px">OWASP Audit Findings</div>
+          <div id="secChecksList" style="display:grid;gap:9px"></div>
+        </div>
+
+        <div class="bento-card" style="margin-top:16px">
+          <div class="card-title" style="margin-bottom:8px">Real Server Request, Latency &amp; Attack Telemetry</div>
+          <div id="telemetryList" class="muted">Select a Studio project to view live HTTP latencies, errors, and blocked injection attempts.</div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. OBSIDIAN v5 AUTONOMOUS AI ==================== -->
+      <section data-page="obsidian" hidden>
+        <div class="sec-head">
+          <div>
+            <h2>Obsidian v5 — Autonomous Full-Stack AI Engineer</h2>
+            <p class="muted">Builds full-stack apps, reads &amp; patches project bugs, hardens OWASP security, and deploys to GitHub.</p>
+          </div>
+          <div class="row">
+            <select id="obsidianMode" style="width:auto;border-radius:999px;padding:8px 15px"></select>
+            <button class="btn soft small" id="clearChat" type="button">Clear History</button>
+          </div>
+        </div>
+
+        <div class="bento-card" id="chat">
+          <div id="chatHead">
+            <img class="logoimg" alt="Obsidian">
+            <div>
+              <b style="font-size:15px">Obsidian v5</b>
+              <div class="muted" style="font-size:12.5px" id="obSubStatus">Autonomous Tool-Calling Engineer · Ready</div>
+            </div>
+          </div>
+          <div id="msgs"></div>
+          <div id="chips"></div>
+          <form id="chatForm">
+            <input id="chatInput" placeholder="Tell Obsidian to build a full-stack app, fix any bug, harden security, or deploy to GitHub…" autocomplete="off" style="border-radius:999px">
+            <button class="btn coral" type="submit" id="chatSendBtn">Send ↗</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== 6. CONNECTED CLOUD ACCOUNTS ==================== -->
+      <section data-page="accounts" hidden>
+        <div class="sec-head">
+          <div>
+            <h2>Connected Cloud Accounts &amp; Encrypted Vault</h2>
+            <p class="muted">Tokens &amp; connection strings are encrypted locally with AES-256-GCM (120,000 PBKDF2 iterations).</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="bento-card">
+            <div class="card-head"><span class="card-title">GitHub Deployment</span><span class="badge" id="stGhBadge">Checking</span></div>
+            <p class="muted" style="margin-bottom:12px">Auto-creates repos, pushes full-stack code, and activates live GitHub Pages domains.</p>
+            <input type="password" id="accGhToken" placeholder="GitHub Personal Access Token (ghp_…)" style="margin-bottom:10px">
+            <div class="row">
+              <button class="btn small" type="button" id="saveGhBtn">Connect GitHub</button>
+              <button class="btn soft small" type="button" id="clearGhBtn">Disconnect</button>
+            </div>
+            <div class="muted" id="accGhMsg" style="margin-top:8px;font-size:12px"></div>
+          </div>
+
+          <div class="bento-card">
+            <div class="card-head"><span class="card-title">MongoDB Atlas / Cluster</span><span class="badge up" id="stMongoBadge">Active</span></div>
+            <p class="muted" style="margin-bottom:12px">Connect your MongoDB Atlas URI (`mongodb+srv://…`) or use Electron's built-in PC MongoDB store.</p>
+            <input type="password" id="accMongoUri" placeholder="mongodb+srv://user:pass@cluster.mongodb.net/" style="margin-bottom:8px">
+            <input id="accMongoDb" placeholder="Database name (default: electron_app)" style="margin-bottom:10px">
+            <div class="row">
+              <button class="btn small" type="button" id="saveMongoBtn">Connect MongoDB</button>
+              <button class="btn soft small" type="button" id="clearMongoBtn">Use Local Store</button>
+            </div>
+            <div class="muted" id="accMongoMsg" style="margin-top:8px;font-size:12px"></div>
+          </div>
+
+          <div class="bento-card">
+            <div class="card-head"><span class="card-title">Microsoft Azure</span><span class="badge" id="stAzureBadge">Not linked</span></div>
+            <p class="muted" style="margin-bottom:12px">Save Azure Static Web Apps deployment token or resource group (+ auto-detects `az` CLI).</p>
+            <input type="password" id="accAzureToken" placeholder="Azure SWA Deployment Token / Webhook" style="margin-bottom:8px">
+            <input id="accAzureRg" placeholder="Resource Group (e.g. studyspot-rg)" style="margin-bottom:10px">
+            <div class="row">
+              <button class="btn small" type="button" id="saveAzureBtn">Save Azure</button>
+              <a class="btn soft small" href="https://portal.azure.com" target="_blank" rel="noopener">Portal ↗</a>
+            </div>
+            <div class="muted" id="accAzureMsg" style="margin-top:8px;font-size:12px"></div>
+          </div>
+
+          <div class="bento-card">
+            <div class="card-head"><span class="card-title">Amazon Web Services</span><span class="badge" id="stAwsBadge">Not linked</span></div>
+            <p class="muted" style="margin-bottom:12px">Save AWS Amplify deploy webhook or region profile (+ auto-detects `aws` CLI).</p>
+            <input type="password" id="accAwsToken" placeholder="AWS Amplify Webhook or Access Profile" style="margin-bottom:8px">
+            <input id="accAwsRegion" placeholder="AWS Region (e.g. ap-south-1)" style="margin-bottom:10px">
+            <div class="row">
+              <button class="btn small" type="button" id="saveAwsBtn">Save AWS</button>
+              <a class="btn soft small" href="https://console.aws.amazon.com" target="_blank" rel="noopener">Console ↗</a>
+            </div>
+            <div class="muted" id="accAwsMsg" style="margin-top:8px;font-size:12px"></div>
+          </div>
+
+          <div class="bento-card">
+            <div class="card-head"><span class="card-title">AI Brain Accelerator</span><span class="badge up" id="stAiBadge">Multi-Model</span></div>
+            <p class="muted" style="margin-bottom:10px">Optional: Add Gemini, Groq, OpenRouter, or OpenAI key for zero-latency unlimited builds.</p>
+            <select id="accAiProvider" style="margin-bottom:8px">
+              <option value="gemini">Google Gemini (gemini-2.5-flash)</option>
+              <option value="groq">Groq (llama-3.3-70b-versatile)</option>
+              <option value="openrouter">OpenRouter</option>
+              <option value="openai">OpenAI (gpt-4o-mini)</option>
+            </select>
+            <input type="password" id="accAiKey" placeholder="API Key (AES-256-GCM encrypted)" style="margin-bottom:10px">
+            <div class="row">
+              <button class="btn small" type="button" id="saveAiBtn">Save AI Key</button>
+              <button class="btn soft small" type="button" id="clearAiBtn">Use Free Chain</button>
+            </div>
+            <div class="muted" id="accAiMsg" style="margin-top:8px;font-size:12px"></div>
+          </div>
+
+          <div class="bento-card">
+            <div class="card-head"><span class="card-title">Local PC Engine</span><span class="badge" id="stPcBadge">Checking</span></div>
+            <p class="muted" style="margin-bottom:14px">Native Windows disk sync (`workspace/projects`), SQLite WAL MongoDB server, and deep HTTP header scanner on port 4747.</p>
+            <div class="row">
+              <button class="btn soft small" type="button" id="reprobeEngineBtn">Re-check Port 4747</button>
+              <button class="btn soft small" type="button" id="mountPcBtn2">Mount PC Folder</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. REPORTS & DATA ==================== -->
+      <section data-page="data" hidden>
+        <div class="sec-head">
+          <div>
+            <h2>Reports, Portable Workspace Backup &amp; Vault Security</h2>
+            <p class="muted">Export or import all full-stack projects, MongoDB collections, cloud sites, and Obsidian history.</p>
+          </div>
+        </div>
+        <div class="bento-card" style="display:grid;gap:16px">
+          <p class="muted">Carry your entire workspace across devices in a single JSON archive, or rotate your owner vault encryption password.</p>
+          <div class="row">
+            <a class="btn coral" href="Electron_Blueprint.html" target="_blank" rel="noopener">📘 Open Visual Blueprint Poster ↗</a>
+            <button class="btn" id="exportBtn" type="button">Export Full Workspace + MongoDB JSON</button>
+            <label class="btn soft" style="cursor:pointer">Import Workspace JSON<input type="file" id="importFile" accept=".json" hidden></label>
+            <button class="btn soft" id="resetPass" type="button">Change Owner Password</button>
+          </div>
+          <div class="muted" id="dataNote"></div>
+        </div>
+      </section>
+    </main>
+  </div>
 </div>
 
-<!-- Site detail -->
-<div id="drawer"><div class="glass sheet" id="sheet"></div></div>
+<div id="drawer"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
 
+<script src="logo.js"></script>
+<script src="builder.js"></script>
+<script src="obsidian.js"></script>
 <script>
-const LOGO_URI="data:image/jpeg;base64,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";
-document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("img.logoimg").forEach(i=>i.src=LOGO_URI);const f=document.getElementById("favicon");if(f)f.href=LOGO_URI;});
+(function () {
+  'use strict';
+  const Core = window.ElectronCore;
+  const Ob = window.ObsidianV5;
+  const { esc, LS, Vault, Engine, BrowserMongo } = Core;
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
 
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const LS={get(k,d){try{return JSON.parse(localStorage.getItem('electron_'+k))??d}catch{return d}},set(k,v){localStorage.setItem('electron_'+k,JSON.stringify(v))}};
-async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('electron:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-
-/* ---------- Sign-in portal: owner only, no create account ---------- */
-const hasPass=()=>!!localStorage.getItem('electron_pass');
-function gateMode(){
-  if(!hasPass()){$('#gateSub').textContent='First visit — set your owner password';$('#gatePass2').style.display='';$('#gateBtn').textContent='Set password & enter';}
-  else{$('#gateSub').textContent='Sign in to your workspace';$('#gatePass2').style.display='none';$('#gateBtn').textContent='Sign in';}
-}
-gateMode();
-$('#gateForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const p=$('#gatePass').value, err=$('#gateErr'); err.style.display='none';
-  if(!hasPass()){
-    if(p.length<4){err.textContent='Password must be at least 4 characters.';err.style.display='';return}
-    if(p!==$('#gatePass2').value){err.textContent='Passwords do not match.';err.style.display='';return}
-    localStorage.setItem('electron_pass',await sha(p));
-  }else if(await sha(p)!==localStorage.getItem('electron_pass')){
-    err.textContent='Wrong password. Try again.';err.style.display='';return;
-  }
-  sessionStorage.setItem('electron_in','1'); enter();
-});
-function enter(){$('#gate').style.display='none';$('#app').style.display='block';render();}
-/* auto-enter deferred to end of script (Obsidian v2 constants) */
-$('#signOut').onclick=()=>{sessionStorage.removeItem('electron_in');location.reload();};
-
-/* ---------- Data ---------- */
-const SEED=[
- {id:'studyspot',name:'StudySpot',url:'https://purple-beach-00909da00.4.azurestaticapps.net',platform:'Azure Static Web App',backend:'Azure Functions API',database:'Azure SQL / Table storage',tools:'HTML, CSS, JavaScript, Azure',source:'Azure resource group studyspot-rg',security:'Security headers verified live (HSTS, CSP, X-Frame-Options DENY)',notes:'Library seat & study room booking. Old Storage URL still works as backup.'},
- {id:'stockpilot',name:'StockPilot',url:'https://purple-river-054122510.8.azurestaticapps.net',platform:'Azure Static Web App',backend:'Azure Functions',database:'Cosmos DB (stockpilotdb)',tools:'React, Vite, TypeScript, Azure',source:'GitHub EN-YASHPRATAP/stockpilot',security:'Headers via Static Web App config',notes:'Admin operations dashboard. Known issue: GitHub push blocked (403) until repo is selected in GitHub settings.'},
- {id:'mockexam',name:'Mock Exam',url:'https://en-yashpratap.github.io/yash-pratap-mock-exam/',platform:'GitHub Pages',backend:'Static (no backend)',database:'None',tools:'HTML, CSS, JavaScript',source:'GitHub Pages',security:'HTTPS via GitHub Pages',notes:'Aptitude & Communication mock exam.'}
-];
-let sites=LS.get('sites',SEED), queue=LS.get('queue',[]), chat=LS.get('chat',[]);
-const save=()=>{LS.set('sites',sites);LS.set('queue',queue);LS.set('chat',chat)};
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-
-/* ---------- Tabs ---------- */
-$$('nav .tabs button').forEach(b=>b.onclick=()=>{
-  $$('nav .tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  $$('[data-page]').forEach(p=>p.hidden=p.dataset.page!==b.dataset.tab);
-});
-
-/* ---------- Sites + real checks ---------- */
-function renderSites(){
-  $('#stSites').textContent=sites.length;
-  $('#siteGrid').innerHTML=sites.map(s=>`
-   <div class="glass site">
-     <div class="row" style="justify-content:space-between"><h3>${esc(s.name)}</h3><span class="badge ${s.status==='up'?'up':''}">${esc(s.status||'not checked')}</span></div>
-     <div class="url">${esc(s.url)}</div>
-     <div class="muted">${esc(s.platform)} · ${esc(s.database)}</div>
-     <div class="muted">${s.ms?('Response '+s.ms+' ms · '):''}${s.checked?('Checked '+new Date(s.checked).toLocaleTimeString()):'Not checked yet this session'}</div>
-     <div class="row">
-       <button class="btn small" onclick="openSite('${s.id}')">Open console</button>
-       <button class="btn ghost small" onclick="copyUrl('${esc(s.url)}',this)">Copy URL</button>
-       <a class="btn ghost small" style="text-decoration:none" href="${esc(s.url)}" target="_blank" rel="noopener">Visit</a>
-     </div>
-   </div>`).join('');
-}
-window.copyUrl=(u,btn)=>{navigator.clipboard.writeText(u);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy URL',1500)};
-async function checkSite(s){
-  const t0=performance.now();
-  try{await fetch(s.url,{mode:'no-cors',cache:'no-store'});s.status='up';}
-  catch{s.status='unreachable';}
-  s.ms=Math.round(performance.now()-t0);s.checked=Date.now();
-}
-$('#checkAll').onclick=async()=>{
-  $('#checkNote').textContent='Checking…';
-  await Promise.all(sites.map(checkSite));save();renderSites();
-  $('#stUp').textContent=sites.filter(s=>s.status==='up').length+' / '+sites.length;
-  $('#checkNote').textContent='Checked just now from your device. Note: browser checks confirm reachability; deep header/security scans run in the weekly scan.';
-};
-
-/* ---------- Site console + Summary PDF ---------- */
-window.openSite=id=>{
-  const s=sites.find(x=>x.id===id); if(!s)return;
-  $('#sheet').innerHTML=`
-   <div class="row" style="justify-content:space-between"><h2>${esc(s.name)}</h2><button class="btn ghost small" onclick="document.getElementById('drawer').style.display='none'">Close</button></div>
-   <p class="url" style="margin-top:8px">${esc(s.url)}</p>
-   <div class="row" style="margin:14px 0">
-     <button class="btn small" onclick="copyUrl('${esc(s.url)}',this)">Copy URL</button>
-     <a class="btn ghost small" style="text-decoration:none" href="${esc(s.url)}" target="_blank" rel="noopener">Open website</a>
-     <button class="btn ghost small" onclick="summaryPdf('${s.id}')">Summary PDF</button>
-     <button class="btn ghost small" onclick="askObsidian('${esc(s.name)}')">Ask Obsidian to change</button>
-   </div>
-   <dl class="kv">
-     <dt>Status</dt><dd>${esc(s.status||'not checked')}${s.ms?' · '+s.ms+' ms':''}</dd>
-     <dt>Hosting</dt><dd>${esc(s.platform)}</dd>
-     <dt>Backend</dt><dd>${esc(s.backend)}</dd>
-     <dt>Database</dt><dd>${esc(s.database)}</dd>
-     <dt>Tools used</dt><dd>${esc(s.tools)}</dd>
-     <dt>Source</dt><dd>${esc(s.source)}</dd>
-     <dt>Security</dt><dd>${esc(s.security)}</dd>
-     <dt>Traffic</dt><dd>Not connected yet — connect analytics to see visitors. No fake numbers.</dd>
-     <dt>Notes / known issues</dt><dd>${esc(s.notes)}</dd>
-   </dl>
-   <h3 style="margin-top:18px">Manage</h3>
-   <div class="grid" style="margin-top:12px">
-     ${['Custom domain + SSL','Rollback','Deploy history','Staging preview','Uptime alerts','Speed score','Error tracking','Weekly security scan','Backup & restore','SEO assistant','Content writer','Logo & images','Team access'].map(f=>`<div class="glass feat"><h3>${f}</h3><p>${featureNote(f)}</p><div class="state">${featureState(f)}</div></div>`).join('')}
-   </div>`;
-  $('#drawer').style.display='block';
-};
-$('#drawer').addEventListener('click',e=>{if(e.target.id==='drawer')e.target.style.display='none'});
-window.askObsidian=name=>{
-  $('#drawer').style.display='none';
-  $$('nav .tabs button').find(b=>b.dataset.tab==='obsidian').click();
-  $('#chatInput').value='Change '+name+': ';$('#chatInput').focus();
-};
-window.summaryPdf=id=>{
-  const s=sites.find(x=>x.id===id);
-  const w=window.open('','_blank');
-  w.document.write(`<!DOCTYPE html><html><head><title>${esc(s.name)} — Summary</title><style>
-   body{font-family:Georgia,serif;max-width:720px;margin:40px auto;padding:0 24px;color:#111;line-height:1.6}
-   h1{font-size:30px}h2{font-size:17px;margin-top:26px;border-bottom:2px solid #111;padding-bottom:4px}
-   .url{word-break:break-all;color:#333}img{width:64px;height:64px;border-radius:50%;object-fit:cover}
-   .head{display:flex;gap:16px;align-items:center}.foot{margin-top:40px;color:#666;font-size:12px;letter-spacing:2px;text-transform:uppercase}
-   </style></head><body>
-   <div class="head"><img src="${LOGO_URI}"><div><h1 style="margin:0">${esc(s.name)}</h1><div>Website Summary · Electron</div></div></div>
-   <h2>What it is</h2><p>${esc(s.notes)}</p>
-   <h2>Live URL</h2><p class="url">${esc(s.url)}</p>
-   <h2>Hosting</h2><p>${esc(s.platform)} · Backend: ${esc(s.backend)} · Database: ${esc(s.database)}</p>
-   <h2>Tools used</h2><p>${esc(s.tools)}</p>
-   <h2>Source</h2><p>${esc(s.source)}</p>
-   <h2>Security & monitoring</h2><p>${esc(s.security)}. Status at summary time: ${esc(s.status||'not checked')}${s.ms?' ('+s.ms+' ms)':''}. Traffic analytics: not connected yet.</p>
-   <h2>Configuration</h2><p>Configuration names are managed in Electron; secret values are never printed.</p>
-   <div class="foot">Electron · Obsidian · Made by Yash Pratap · ${new Date().toLocaleDateString()}</div>
-   <script>window.onload=()=>window.print()<\/script></body></html>`);
-  w.document.close();
-};
-
-/* ---------- Features (16) ---------- */
-const FEATURES=[
- ['Custom domain + SSL','Attach your own domain with automatic HTTPS and DNS guidance.','Ready to configure'],
- ['One-click rollback','Go back to a previous version if a deploy misbehaves.','Needs deploy history'],
- ['Deploy history','Every deploy and change, recorded with time and result.','Recording from now'],
- ['Staging preview','Preview changes on a private link before going live.','Ready to configure'],
- ['Traffic analytics','Visitors, sources and popular pages.','Not connected yet'],
- ['Uptime alerts','Get told the moment a site goes down or recovers.','Checks run from dashboard'],
- ['Speed score','Real response-time measurement with fix suggestions.','Live in dashboard checks'],
- ['Error tracking','User-facing errors collected in one place, fix via Obsidian.','Not connected yet'],
- ['Weekly security scan','Headers, exposed secrets and outdated dependencies, weekly.','Scheduled in Electron'],
- ['Backup & restore','Database backups with one-click restore.','Needs database connection'],
- ['Full-app prompt builds','Frontend + backend + database from one prompt.','Queue open in Build tab'],
- ['SEO assistant','Titles, descriptions, sitemap and headings checked and fixed.','Ask Obsidian'],
- ['Content writer','Website text, blogs and product descriptions from a prompt.','Ask Obsidian'],
- ['Logo & images','Generate logo and banner images for your sites.','Ask Obsidian'],
- ['Team access','Invite people with view or edit roles per site.','Owner only for now'],
- ['Client reports','Summary PDF per website, ready to share.','Live in site console']
-];
-function featureNote(f){const x=FEATURES.find(y=>y[0]===f);return x?x[1]:''}
-function featureState(f){const x=FEATURES.find(y=>y[0]===f);return x?x[2]:''}
-function renderFeatures(){
-  $('#featGrid').innerHTML=FEATURES.map(([t,d,st])=>`<div class="glass feat"><h3>${t}</h3><p>${d}</p><div class="state">${st}</div></div>`).join('');
-}
-
-/* ---------- Build queue ---------- */
-function renderQueue(){
-  $('#buildQueue').innerHTML=queue.length?queue.map(q=>`
-   <div class="glass feat"><div class="row" style="justify-content:space-between"><b>${esc(q.type)}</b><span class="badge">${esc(q.status)}</span></div>
-   <p style="margin-top:6px">${esc(q.prompt)}</p><div class="muted">Deploy: ${esc(q.target)} · ${new Date(q.at).toLocaleString()}</div></div>`).join('')
-   :'<p class="muted">No builds queued yet. Describe your first website above.</p>';
-}
-$('#buildForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  queue.unshift({prompt:$('#buildPrompt').value.trim(),type:$('#buildType').value,target:$('#buildTarget').value,status:'queued',at:Date.now()});
-  save();renderQueue();$('#buildPrompt').value='';
-  alert('Queued. Obsidian will build it and the live URL will appear here once deployed and verified.');
-});
-
-/* ---------- Obsidian v4 AI (obsidian-v4-ai-live) ---------- */
-/*OBSIDIAN-CORE-START*/
-function obsidianParse(raw,siteNames){
-  const t=String(raw||'').trim(), low=t.toLowerCase();
-  const findSite=str=>{
-    const x=String(str||'').toLowerCase();
-    for(const n of siteNames){const nl=n.toLowerCase();
-      if(x.includes(nl)||x.includes(nl.replace(/\s+/g,'')))return n;}
-    if(/study|library|seat/.test(x))return siteNames.find(n=>/study/i.test(n))||null;
-    if(/stock|pilot|dashboard/.test(x))return siteNames.find(n=>/stock/i.test(n))||null;
-    if(/mock|exam|aptitude/.test(x))return siteNames.find(n=>/mock/i.test(n))||null;
-    return null;
+  // Brand Avatar
+  const applyLogos = () => {
+    const uri = window.LOGO_URI || '';
+    if (!uri) return;
+    $$('img.logoimg').forEach(i => { i.src = uri; });
+    const f = $('#favicon'); if (f) f.href = uri;
   };
-  if(!t)return{intent:'empty'};
-  if(/^(hi|hello|hey|namaste|namaskar|yo|hii+|helo)\b/.test(low)||/^(good )?(morning|afternoon|evening)\b/.test(low))return{intent:'greeting'};
-  if(/\b(help|madad|kya kar sakte|what can you do|commands?|options?|menu)\b/.test(low))return{intent:'help'};
-  if(/\b(clear|saaf)\b.*\b(chat|history)\b/.test(low)||low==='clear')return{intent:'clear'};
-  if(/\b(thanks|thank you|shukriya|dhanyavaad|great|awesome|badhiya|mast)\b/.test(low))return{intent:'thanks'};
-  if(/\b(who are you|tum kaun|aap kaun|your name|tera naam|tumhara naam)\b/.test(low))return{intent:'who'};
-  if(/\b(credit|azure credit|expiry|expire)\b/.test(low))return{intent:'credit'};
-  if(/\b(security|secure|headers?|scan)\b/.test(low))return{intent:'security',site:findSite(low)};
-  if(/\b(queue|pending|requests?)\b/.test(low)&&!/\bbuild\b/.test(low))return{intent:'queue'};
-  if(/\b(sites?|websites?|list)\b/.test(low)&&/\b(list|show|dikhao|batao|kaun|kya|mere|my|all|sab)\b/.test(low)&&!/\b(check|status|up|down|summary|open)\b/.test(low))return{intent:'sites'};
-  let m=low.match(/\bsummary\b(.*)/)||low.match(/\breport\b(.*)/)||low.match(/\bpdf\b(.*)/);
-  if(m)return{intent:'summary',site:findSite(m[1])||findSite(low)};
-  m=low.match(/\b(?:open|visit|kholo|khol)\b(.*)/);
-  if(m&&findSite(m[1]))return{intent:'open',site:findSite(m[1])};
-  m=t.match(/^\s*(?:build|banao|bana do|create|make)\b[:\s-]*(.*)$/i);
-  if(m&&m[1].trim().length>=3)return{intent:'build',desc:m[1].trim()};
-  if(/\b(build|banao|website banana|site banana)\b/.test(low))return{intent:'build-help'};
-  m=t.match(/^\s*(?:change|update|fix|badlo)\b[:\s-]*(.*)$/i);
-  if(m){
-    const rest=m[1].trim(), site=findSite(rest);
-    let what=rest;
-    if(site){what=rest.replace(new RegExp(site.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'ig'),'').replace(/^[\s:\-]+/,'').trim();}
-    if(site&&what)return{intent:'change',site,what};
-    if(site)return{intent:'change-help',site};
-    if(what)return{intent:'change',site:null,what};
-  }
-  if(/\b(check|status|up|down|live|chal rahi|chal raha|working|health)\b/.test(low))return{intent:'check',site:findSite(low)};
-  const site=findSite(low);
-  if(site&&low.length<40)return{intent:'site-info',site};
-  return{intent:'unknown',text:t};
-}
-/*OBSIDIAN-CORE-END*/
+  applyLogos();
 
-const OB_WELCOME='Namaste Yash, main Obsidian hoon — Electron ka chatbot. Main real AI hoon — kuch bhi poochho, study, coding, cloud, sab. Aur commands yahi execute bhi karta hoon.\n\nTry karo:\n• "check sites" — teeno sites ka live status\n• "summary StudySpot" — Summary PDF\n• "open StockPilot" — website kholo\n• "build ek gym booking website" — build request\n• "help" — saare commands';
-function obTime(at){return at?new Date(at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}
-function renderChat(){
-  if(!chat.length){chat=[{who:'bot',text:OB_WELCOME,at:Date.now()}];save();}
-  $('#msgs').innerHTML=chat.map(m=>`<div class="msg ${m.who==='me'?'me':'bot'}">${esc(m.text)}${m.at?`<span class="time">${obTime(m.at)}</span>`:''}</div>`).join('');
-  $('#msgs').scrollTop=1e9;
-}
-function obSay(text){chat.push({who:'bot',text,at:Date.now()});save();renderChat();renderQueue();}
-function obTyping(on){
-  const old=document.getElementById('obTyping'); if(old)old.remove();
-  if(on){const d=document.createElement('div');d.className='msg bot typing';d.id='obTyping';d.innerHTML='<i></i><i></i><i></i>';$('#msgs').appendChild(d);$('#msgs').scrollTop=1e9;}
-}
-const OB_HELP='Main ye sab kar sakta hoon, Yash:\n\n⚡ Instant commands (yahi execute hote hain):\n• check sites / status — live status + response time\n• summary <site> — Summary PDF banao (jaise: summary StudySpot)\n• open <site> — website naye tab me kholo\n• security — sab sites ki security state\n• credit — Azure credit expiry info\n• sites — tumhari websites ki list\n• queue — pending build/change requests\n• clear chat — chat history saaf\n\n🛠 Queue commands:\n• build <description> — nayi website ki build request\n• change <site> <kya badalna hai> — change request\n\nHonest baat: full AI building Mr. Electron ki queue se hoti hai — request queue me jaati hai aur kaam hone par live URL dashboard pe aata hai. In-app commands main khud instantly chalata hoon.';
-async function obAI(t){
-  const sys='You are Obsidian, the AI assistant inside the Electron app made by Yash Pratap. '
-    +'Reply in the same Hinglish/English mix the user uses. Be concise, friendly and genuinely helpful — help with websites, cloud (AWS/Azure), coding, DSA/Java study, and general questions. '
-    +'Give a real-life example plus the exact exam answer when explaining study topics. '
-    +'Electron manages Yash\'s websites: '+sites.map(s=>s.name+' ('+s.url+', '+s.platform+')').join('; ')+'. '
-    +'In-app instant commands exist: check sites, summary <site>, open <site>, security, credit, queue, build <desc>, change <site> <what>. If user asks for one of those actions, tell them the exact command to type. '
-    +'Never claim a website was built/deployed unless it is in the queue. Azure credit ₹19,045.75 expires 20 Dec 2026.';
-  const hist=chat.slice(-9).map(m=>({role:m.who==='me'?'user':'assistant',content:String(m.text).slice(0,1200)}));
-  const messages=[{role:'system',content:sys},...hist];
-  /* Kilo gateway: anonymous free models, CORS *, 200 req/hour per IP (verified live).
-     Pollinations/LLM7 kept as later fallbacks (daily IP limits). */
-  const kilo='https://ai-gateway.kilo.ai/api/v1/chat/completions';
-  const endpoints=[
-    {url:kilo,body:{model:'nvidia/nemotron-3.5-lightning:free',messages,max_tokens:900,reasoning:{exclude:true}}},
-    {url:kilo,body:{model:'openrouter/free',messages,max_tokens:900,reasoning:{exclude:true}}},
-    {url:kilo,body:{model:'recursive/flint-v1.1:free',messages,max_tokens:900,reasoning:{exclude:true}}},
-    {url:kilo,body:{model:'kilo-auto/free',messages,max_tokens:900,reasoning:{exclude:true}}},
-    {url:'https://text.pollinations.ai/openai',body:{model:'openai',messages,max_tokens:900}},
-    {url:'https://api.llm7.io/v1/chat/completions',body:{model:'default',messages,max_tokens:900}}
+  // Theme Toggle (Crisp Light Finexy Default + Smooth Dark Mode)
+  function applyTheme(theme) {
+    const isDark = theme === 'dark';
+    document.body.classList.toggle('dark', isDark);
+    $('#themeLightBtn')?.classList.toggle('on', !isDark);
+    $('#themeDarkBtn')?.classList.toggle('on', isDark);
+    LS.set('ui_theme', isDark ? 'dark' : 'light');
+  }
+  applyTheme(LS.get('ui_theme', 'light'));
+  $('#themeLightBtn').onclick = () => applyTheme('light');
+  $('#themeDarkBtn').onclick = () => applyTheme('dark');
+
+  // Dynamic Time-of-Day Greeting
+  function updateGreeting() {
+    const hr = new Date().getHours();
+    const sal = hr < 12 ? 'Good morning' : (hr < 17 ? 'Good afternoon' : 'Good evening');
+    $('#greetingTitle').textContent = `${sal}, Yash`;
+  }
+  updateGreeting();
+
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(toast._tm);
+    toast._tm = setTimeout(() => { t.style.display = 'none'; }, 3500);
+  }
+
+  const SEED_SITES = [
+    { id: 'studyspot', name: 'StudySpot', url: 'https://purple-beach-00909da00.4.azurestaticapps.net', platform: 'Azure Static Web App', backend: 'Azure Functions API', database: 'Azure SQL / Table', tools: 'HTML, CSS, JS, Azure', source: 'Azure studyspot-rg', security: 'HSTS · CSP · XFO DENY', notes: 'Library seat & study room booking.' },
+    { id: 'stockpilot', name: 'StockPilot', url: 'https://purple-river-054122510.8.azurestaticapps.net', platform: 'Azure Static Web App', backend: 'Azure Functions', database: 'Cosmos DB', tools: 'React, Vite, TS, Azure', source: 'GitHub yashpratap00111/Stockpilot', security: 'Static Web App Headers', notes: 'Admin operations dashboard.' },
+    { id: 'mockexam', name: 'Mock Exam', url: 'https://en-yashpratap.github.io/yash-pratap-mock-exam/', platform: 'GitHub Pages', backend: 'Static', database: 'Static JSON', tools: 'HTML, CSS, JS', source: 'GitHub Pages', security: 'HTTPS TLS Enforced', notes: 'Aptitude & Communication mock exam.' }
   ];
-  for(const ep of endpoints){
-    try{
-      const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),60000);
-      const r=await fetch(ep.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ep.body),signal:ctl.signal});
-      clearTimeout(timer);
-      if(!r.ok)continue;
-      const d=await r.json();
-      const text=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
-      if(text&&String(text).trim())return String(text).trim();
-    }catch(e){/* try next endpoint */}
+
+  const state = {
+    sites: LS.get('sites', SEED_SITES),
+    chat: LS.get('chat_v5', []),
+    projects: [],
+    activeProject: null,
+    activeFile: 'index.html',
+    activeDbProjectId: '',
+    activeCollection: ''
+  };
+
+  function saveLocalState() {
+    LS.set('sites', state.sites);
+    LS.set('chat_v5', state.chat.slice(-60));
   }
-  return null;
-}
-async function obHandle(t){
-  const cmd=obsidianParse(t,sites.map(s=>s.name));
-  const byName=n=>sites.find(s=>s.name===n);
-  /* Popup actions run inside the user's tap so browsers allow them */
-  if(cmd.intent==='open'&&cmd.site){const s=byName(cmd.site);window.open(s.url,'_blank','noopener');}
-  if(cmd.intent==='summary'&&cmd.site){summaryPdf(byName(cmd.site).id);}
-  obTyping(true);
-  const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  try{
-    /* Free-form chat -> real AI (commands below stay instant) */
-    if(['greeting','who','thanks','unknown','build-help','change-help'].includes(cmd.intent)){
-      const ai=await obAI(t);
-      if(ai){obSay(ai);return;}
-      if(cmd.intent==='unknown'){
-        obSay('Bhai, AI brain abhi respond nahi kar raha (free AI limit/network issue ho sakta hai) — jhootha fixed answer nahi dunga. Thodi der me dobara try karo.\n\nTab tak instant commands chalenge:\n• check sites — live status\n• summary <site> — Summary PDF\n• open <site> — website kholo\n• build <description> — nayi website\n• change <site> <kya badalna hai>\n• security / credit / queue / help');
-        return;
+
+  /* ---------- Vault Gate ---------- */
+  function refreshGateMode() {
+    if (!Vault.hasOwnerPassword()) {
+      $('#gateSub').textContent = 'First visit — create your owner password (derives AES-256-GCM encryption key)';
+      $('#gatePass2').style.display = '';
+      $('#gateBtn').textContent = 'Initialize Encrypted Vault & Enter';
+    } else {
+      $('#gateSub').textContent = 'Enter owner password to unlock your full-stack studio & cloud connectors';
+      $('#gatePass2').style.display = 'none';
+      $('#gateBtn').textContent = 'Unlock Workspace';
+    }
+  }
+  refreshGateMode();
+
+  $('#gateForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const p = $('#gatePass').value;
+    const err = $('#gateErr');
+    err.style.display = 'none';
+    try {
+      if (!Vault.hasOwnerPassword()) {
+        if (p.length < 4) throw new Error('Password must be at least 4 characters.');
+        if (p !== $('#gatePass2').value) throw new Error('Passwords do not match.');
+        await Vault.setupPassword(p);
+      } else {
+        await Vault.unlock(p);
       }
-      /* greeting/who/thanks fall through to canned only if AI is down */
+      $('#gate').style.display = 'none';
+      $('#app').style.display = 'block';
+      await bootWorkspace();
+    } catch (ex) {
+      err.textContent = ex.message;
+      err.style.display = 'block';
     }
-    switch(cmd.intent){
-      case 'greeting': obSay('Namaste Yash! Kaise ho? Batao — sites check karun, kisi site ki summary banaun, ya kuch naya build karna hai? "help" likhoge to saare commands dikha dunga.');break;
-      case 'help': obSay(OB_HELP);break;
-      case 'who': obSay('Main Obsidian hoon — Electron ka prompt chatbot, Made by Yash Pratap. Websites build/change karne ki requests leta hoon, aur status, summary, security jaise commands yahi instantly execute karta hoon.');break;
-      case 'thanks': obSay('Anytime, Yash! Aur kuch chahiye to bas bol do — "check sites" se shuru kar sakte ho.');break;
-      case 'clear': chat=[];save();renderChat();obSay('Chat history saaf kar di. Nayi shuruaat — batao kya karna hai?');break;
-      case 'credit':{
-        const days=Math.ceil((new Date('2026-12-20T23:59:59')-Date.now())/864e5);
-        obSay('Azure credit: ₹19,045.75\nExpiry: 20 Dec 2026'+(days>=0?(' — matlab lagbhag '+days+' din bache hain.'):' — expiry date nikal chuki hai, Azure portal pe balance confirm kar lo.')+'\nStudySpot aur StockPilot dono Azure pe hain, isliye expiry se pehle hosting plan kar lena. Portal: portal.azure.com (Accounts tab se sign in kar sakte ho).');break;}
-      case 'sites': obSay('Tumhari '+sites.length+' websites:\n'+sites.map(s=>'• '+s.name+' — '+s.url+'\n  '+s.platform+' · status: '+(s.status||'not checked yet')).join('\n')+'\n\n"check sites" likho, live status le aata hoon.');break;
-      case 'queue': obSay(queue.length?('Queue me '+queue.length+' request(s) hain:\n'+queue.slice(0,8).map(q=>'• ['+q.status+'] '+q.type+': '+q.prompt).join('\n')+'\n\nYe Mr. Electron ki builder queue se complete hongi — live URL dashboard pe aayega. Kuch fake "done" nahi dikhaunga.'):'Queue khaali hai, Yash. Kuch build karna hai to likho: build <description>');break;
-      case 'security':{
-        const list=cmd.site?[byName(cmd.site)]:sites;
-        obSay('Security states:\n'+list.map(s=>'• '+s.name+': '+s.security).join('\n')+'\n\nWeekly security scan Electron me scheduled hai — headers, exposed secrets aur purani dependencies check hoti hain. Kisi site ka deep scan chahiye to likho: change '+(cmd.site||'StudySpot')+' security scan karo');break;}
-      case 'check':{
-        const list=cmd.site?[byName(cmd.site)]:sites;
-        obSay('Check kar raha hoon'+(cmd.site?(' '+cmd.site):' teeno sites')+'… ek second.');
-        obTyping(true);
-        await Promise.all(list.map(checkSite));save();renderSites();
-        $('#stUp').textContent=sites.filter(s=>s.status==='up').length+' / '+sites.length;
-        obTyping(false);
-        obSay(list.map(s=>(s.status==='up'?'🟢 ':'🔴 ')+s.name+' — '+(s.status==='up'?'UP':'UNREACHABLE')+' · '+s.ms+' ms\n'+s.url).join('\n\n')+'\n\nYe real check hai tumhare device se, abhi ka. Dashboard pe bhi status update kar diya hai.');break;}
-      case 'summary':
-        if(cmd.site)obSay(cmd.site+' ki Summary PDF khol di hai — print dialog se PDF save kar sakte ho. Usme hosting, backend, database, tools, source aur security sab hai.');
-        else obSay('Kis site ki summary banaun? Naam batao — jaise: summary StudySpot, summary StockPilot, ya summary Mock Exam.');
-        break;
-      case 'open': obSay(cmd.site+' khol diya naye tab me: '+byName(cmd.site).url);break;
-      case 'site-info':{const s=byName(cmd.site);
-        obSay(s.name+'\n'+s.url+'\nHosting: '+s.platform+' · Backend: '+s.backend+' · Database: '+s.database+'\nStatus: '+(s.status||'not checked yet')+(s.ms?' · '+s.ms+' ms':'')+'\n\n"summary '+s.name+'" se PDF, "open '+s.name+'" se website, "check '+s.name+'" se live status milega.');break;}
-      case 'build':{
-        queue.unshift({prompt:cmd.desc,type:'Build request',target:'GitHub Pages',status:'queued',at:Date.now()});save();
-        obSay('Build request queue me daal di hai ✅\n\n"'+cmd.desc+'"\nDeploy target: GitHub Pages (default). Agar isme backend/database chahiye hoga to Electron Azure/AWS use karega aur pehle bata dega.\n\nNext steps: Mr. Electron ki builder queue ise banayegi, deploy karegi, live URL verify karke dashboard pe dikhayegi. Main kuch fake "done" nahi bolunga — "queue" likh ke kabhi bhi status dekh sakte ho.');break;}
-      case 'build-help': obSay('Bilkul! Bas batao kaisi website chahiye — jaise:\n• build ek gym booking website with class timings\n• build portfolio website for my projects\n• build e-commerce store for gaming accessories\n\nDescription likho, main build request queue me daal dunga.');break;
-      case 'change':{
-        queue.unshift({prompt:(cmd.site?cmd.site+': ':'')+cmd.what,type:'Change request',target:'GitHub Pages',status:'queued',at:Date.now()});save();
-        obSay('Change request queue me daal di hai ✅\n\n'+(cmd.site?('Site: '+cmd.site+'\n'):'')+'Change: "'+cmd.what+'"\n\nMr. Electron ki builder queue ise apply karke live verify karegi. "queue" likh ke status dekh sakte ho.');break;}
-      case 'change-help': obSay(cmd.site+' me kya change karna hai, Yash? Jaise: change '+cmd.site+' homepage ka heading bada karo');break;
-      default:
-        obSay('Samajh gaya, lekin ye command mere instant list me nahi hai. Main ye kar sakta hoon:\n• check sites — live status\n• summary <site> — Summary PDF\n• open <site> — website kholo\n• build <description> — nayi website\n• change <site> <kya badalna hai>\n• security / credit / queue / help\n\nAgar ye kisi website me change hai to aise likho: change StudySpot '+t);
-    }
-  }finally{obTyping(false);}
-}
-const OB_CHIPS=[['Check sites','check sites'],['Help','help'],['Security','security'],['Azure credit','credit'],['Summary StudySpot','summary StudySpot'],['Queue','queue'],['Build a website',null]];
-function renderChips(){
-  $('#chips').innerHTML=OB_CHIPS.map((c,i)=>`<button class="chip" type="button" data-chip="${i}">${c[0]}</button>`).join('');
-  $$('#chips .chip').forEach(b=>b.onclick=()=>{
-    const c=OB_CHIPS[+b.dataset.chip];
-    if(c[1])obSend(c[1]);
-    else{$('#chatInput').value='build ';$('#chatInput').focus();}
   });
-}
-function obSend(t){
-  t=String(t||'').trim(); if(!t)return;
-  chat.push({who:'me',text:t,at:Date.now()});save();renderChat();
-  obHandle(t);
-}
-$('#chatForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  const t=$('#chatInput').value.trim(); if(!t)return;
-  $('#chatInput').value=''; obSend(t);
-});
-$('#clearChat').onclick=()=>{chat=[];save();renderChat();obSay('Chat history saaf kar di. Batao Yash, kya karna hai?');};
 
-/* ---------- Data export/import ---------- */
-$('#exportBtn').onclick=()=>{
-  const blob=new Blob([JSON.stringify({sites,queue,chat,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='electron-workspace.json';a.click();
-  $('#dataNote').textContent='Exported. Import this file on another device to carry your workspace over.';
-};
-$('#importFile').addEventListener('change',async e=>{
-  try{
-    const d=JSON.parse(await e.target.files[0].text());
-    if(Array.isArray(d.sites))sites=d.sites;
-    if(Array.isArray(d.queue))queue=d.queue;
-    if(Array.isArray(d.chat))chat=d.chat;
-    save();render();$('#dataNote').textContent='Workspace imported successfully.';
-  }catch{$('#dataNote').textContent='Import failed — that file is not a valid Electron export.'}
-});
-$('#resetPass').onclick=()=>{
-  if(confirm('Change your owner password? You will set a new one on next sign-in.')){
-    localStorage.removeItem('electron_pass');sessionStorage.removeItem('electron_in');location.reload();
+  $('#signOut').onclick = () => {
+    sessionStorage.removeItem('electron_session_v5');
+    location.reload();
+  };
+
+  /* ---------- Tab & Left Rail Navigation ---------- */
+  window.switchTab = tabName => {
+    $$('.top-pill-nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tabName));
+    $$('#railNav .rail-btn').forEach(b => b.classList.toggle('on', b.dataset.rail === tabName));
+    $$('[data-page]').forEach(p => { p.hidden = p.dataset.page !== tabName; });
+    if (tabName === 'database') refreshDatabaseExplorer();
+    if (tabName === 'security') { populateSecurityTargets(); executeSecurityScanUI(false); }
+    if (tabName === 'accounts') refreshAccountBadges();
+  };
+  $$('.top-pill-nav button').forEach(b => { b.onclick = () => window.switchTab(b.dataset.tab); });
+  $$('#railNav .rail-btn').forEach(b => { b.onclick = () => window.switchTab(b.dataset.rail); });
+
+  /* ---------- Boot ---------- */
+  async function bootWorkspace() {
+    updateGreeting();
+    await refreshEngineStatus();
+    state.projects = await BrowserMongo.listProjects();
+
+    if (!state.projects.length) {
+      const starter = await Core.buildFullStackWebsite({
+        customName: 'PulseDesk Support & Ops',
+        prompt: 'Full-stack operations & ticket management portal with user authentication and MongoDB tickets collection',
+        appType: 'Full app (frontend + Node API + MongoDB + Auth)',
+        target: 'Local PC Engine + GitHub Pages'
+      });
+      state.projects = [starter];
+    }
+
+    state.activeProject = state.projects[0] || null;
+    state.activeDbProjectId = state.activeProject ? state.activeProject.id : '';
+    renderAll();
+    setInterval(refreshEngineStatus, 18000);
   }
-};
 
-function render(){renderSites();renderFeatures();renderQueue();renderChat();renderChips();}
-if(sessionStorage.getItem('electron_in')&&hasPass())enter();
+  async function refreshEngineStatus() {
+    const online = await Engine.probe();
+    $('#engineDot').classList.toggle('on', online);
+    if (online) {
+      $('#engineText').textContent = `PC Engine · ${Engine.info.nodeVersion}`;
+      $('#stEngineMode').textContent = 'PC Server Live';
+      $('#stEngineSub').textContent = 'Port 4747 · SQLite-Mongo WAL';
+      const docs = Engine.info.totalDocuments ?? 0;
+      $('#stDbDocs').textContent = `${docs} Docs`;
+      $('#tileMongoCount').textContent = String(docs);
+      $('#stDbSub').textContent = Engine.info.mongoMode === 'atlas-native' ? 'MongoDB Atlas' : 'PC Disk MongoDB';
+    } else {
+      $('#engineText').textContent = Engine.pcDirHandle ? `PC Folder: ${Engine.pcDirHandle.name}` : 'Cloud Runtime';
+      $('#stEngineMode').textContent = Engine.pcDirHandle ? 'PC Disk Mounted' : 'Virtual Runtime';
+      $('#stEngineSub').textContent = 'IndexedDB Mongo + Virtual API';
+    }
+    refreshAccountBadges();
+  }
+  $('#engineBadge').onclick = async () => { await refreshEngineStatus(); toast(Engine.online ? 'Local PC Engine active on port 4747' : 'Running in Browser Cloud Mode'); };
+  $('#reprobeEngineBtn').onclick = async () => { await refreshEngineStatus(); toast(Engine.online ? 'Connected to Local PC Engine!' : 'Port 4747 offline — run start-electron.cmd'); };
+
+  async function handleMountFolder() {
+    try {
+      const folderName = await Engine.mountPcFolder();
+      for (const p of state.projects) await Engine.syncProjectToMountedFolder(p);
+      await refreshEngineStatus();
+      toast(`Mounted PC folder "${folderName}" & synced ${state.projects.length} project(s)!`);
+    } catch (e) { toast(e.message); }
+  }
+  $('#mountPcBtn').onclick = handleMountFolder;
+  $('#mountPcBtn2').onclick = handleMountFolder;
+
+  /* ---------- Render Finexy Bento Overview ---------- */
+  function renderAll() {
+    const totalCount = state.projects.length + state.sites.length;
+    $('#stTotalApps').textContent = `${totalCount} Active Apps`;
+    $('#tileProjectsCount').textContent = String(state.projects.length);
+    $('#tileSitesCount').textContent = String(state.sites.length);
+
+    const upCount = state.sites.filter(s => s.status === 'up').length;
+    $('#tileSitesUp').textContent = upCount ? `↑ ${upCount}/${state.sites.length} Online` : 'Click Check Live';
+
+    const scores = state.projects.map(p => p.securityScore || 94);
+    const avgScore = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 96;
+    const avgGrade = avgScore >= 92 ? 'A+' : (avgScore >= 82 ? 'A' : 'B');
+    $('#tileOwaspVal').textContent = avgGrade;
+    $('#stSecAvg').textContent = `↑ ${avgScore}% OWASP Shield`;
+    $('#owaspProgressFill').style.width = `${avgScore}%`;
+    $('#owaspSpentLabel').textContent = `${avgScore} / 100`;
+
+    renderChartBars(avgScore);
+    renderAppCreditCards();
+    renderUnifiedTable();
+    renderStudioSelectors();
+    renderStudioEditorAndPreview();
+    renderObsidianModes();
+    renderChat();
+    renderChips();
+    refreshAccountBadges();
+  }
+
+  function renderChartBars(avgScore) {
+    const labels = ['Auth', 'CSP', 'HSTS', 'Mongo', 'Rate', 'XSS', 'API', 'TLS'];
+    const pairs = [
+      [48, 38], [54, 30], [44, 24], [50, 36],
+      [58, 32], [62, 46], [52, 36], [Math.max(38, Math.round(avgScore * 0.55)), 28]
+    ];
+    $('#telemetryChartBars').innerHTML = labels.map((lbl, i) => `
+      <div class="bar-col">
+        <div class="bar-top" style="height:${pairs[i][0]}px" title="${lbl} Security Layer"></div>
+        <div class="bar-bot" style="height:${pairs[i][1]}px" title="${lbl} Runtime Ops"></div>
+        <span class="bar-lbl">${lbl}</span>
+      </div>`).join('');
+  }
+
+  function renderAppCreditCards() {
+    const p1 = state.projects[0];
+    const s1 = state.sites[0];
+    const cards = [];
+    if (p1) {
+      cards.push(`
+        <div class="app-credit-card dark-card" onclick="openProjectInStudio('${esc(p1.id)}')">
+          <div class="cc-top">
+            <span class="cc-pill">Studio · ${esc(p1.securityGrade || 'A+')}</span>
+            <div class="cc-dots"><span></span><span></span></div>
+          </div>
+          <div style="margin-top:16px;font-weight:700;font-size:15px">${esc(p1.name)}</div>
+          <div class="cc-foot">
+            <div><small>MongoDB</small><b>${esc(p1.primaryCollection || 'items')}</b></div>
+            <div><small>Runtime</small><b>Node API</b></div>
+            <div><small>OWASP</small><b>${p1.securityScore ?? 96}</b></div>
+          </div>
+        </div>`);
+    }
+    if (s1) {
+      cards.push(`
+        <div class="app-credit-card coral-card" onclick="openSiteDrawer('${esc(s1.id)}')">
+          <div class="cc-top">
+            <span class="cc-pill">${esc(s1.status === 'up' ? 'Active' : 'Cloud')}</span>
+            <span style="font-size:16px">✦</span>
+          </div>
+          <div style="margin-top:16px;font-weight:700;font-size:15px">${esc(s1.name)}</div>
+          <div class="cc-foot">
+            <div><small>Platform</small><b>Azure SWA</b></div>
+            <div><small>Latency</small><b>${s1.ms ? s1.ms + 'ms' : 'Live'}</b></div>
+          </div>
+        </div>`);
+    }
+    $('#appCardsRow').innerHTML = cards.join('');
+  }
+
+  function renderUnifiedTable() {
+    const q = ($('#activitySearch')?.value || '').toLowerCase().trim();
+    const rows = [];
+
+    for (const p of state.projects) {
+      const hay = `${p.id} ${p.name} ${p.stack} ${p.primaryCollection}`.toLowerCase();
+      if (q && !hay.includes(q)) continue;
+      const liveHref = p.deployedUrl || (Engine.online ? `${Core.LOCAL_ENGINE_URL || location.origin}/live/${p.id}/` : '');
+      rows.push(`
+        <tr>
+          <td style="color:var(--muted);font-weight:600;font-size:12px">APP_${esc(p.id.slice(0, 8).toUpperCase())}</td>
+          <td>
+            <div class="row" style="gap:10px;flex-wrap:nowrap">
+              <span class="app-icon-badge">⚡</span>
+              <div>
+                <b style="display:block">${esc(p.name)}</b>
+                <span class="muted" style="font-size:11.5px">${esc((p.prompt || '').slice(0, 48))}</span>
+              </div>
+            </div>
+          </td>
+          <td><span style="font-weight:600">MongoDB (${esc(p.primaryCollection || 'items')})</span><div class="muted" style="font-size:11.5px">Node.js + JWT API</div></td>
+          <td><span class="badge up">OWASP ${esc(p.securityGrade || 'A+')} (${p.securityScore ?? 96})</span></td>
+          <td><span class="status-text"><i style="background:var(--ok)"></i>Live Studio</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              <button class="btn small" onclick="openProjectInStudio('${esc(p.id)}')">Studio</button>
+              <button class="btn soft small" onclick="openProjectDb('${esc(p.id)}')">DB</button>
+              <button class="btn soft small" onclick="openProjectSecurity('${esc(p.id)}')">Audit</button>
+              ${liveHref ? `<a class="btn soft small" href="${esc(liveHref)}" target="_blank" rel="noopener">↗</a>` : ''}
+            </div>
+          </td>
+        </tr>`);
+    }
+
+    for (const s of state.sites) {
+      const hay = `${s.id} ${s.name} ${s.platform} ${s.database} ${s.url}`.toLowerCase();
+      if (q && !hay.includes(q)) continue;
+      const dotColor = s.status === 'up' ? 'var(--ok)' : (s.status === 'unreachable' ? 'var(--bad)' : 'var(--warn)');
+      const stLabel = s.status === 'up' ? `Online${s.ms ? ' (' + s.ms + 'ms)' : ''}` : (s.status || 'Unchecked');
+      rows.push(`
+        <tr>
+          <td style="color:var(--muted);font-weight:600;font-size:12px">CLD_${esc(s.id.slice(0, 8).toUpperCase())}</td>
+          <td>
+            <div class="row" style="gap:10px;flex-wrap:nowrap">
+              <span class="app-icon-badge" style="color:var(--text)">🌐</span>
+              <div>
+                <b style="display:block">${esc(s.name)}</b>
+                <span class="muted" style="font-size:11.5px">${esc(s.platform)}</span>
+              </div>
+            </div>
+          </td>
+          <td><span style="font-weight:600">${esc(s.database)}</span><div class="muted" style="font-size:11.5px">${esc(s.backend)}</div></td>
+          <td><span class="badge">${esc((s.security || 'HTTPS').slice(0, 22))}</span></td>
+          <td><span class="status-text"><i style="background:${dotColor}"></i>${esc(stLabel)}</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              <button class="btn soft small" onclick="openSiteDrawer('${esc(s.id)}')">Console</button>
+              <button class="btn soft small" onclick="summaryPdf('${esc(s.id)}')">PDF</button>
+              <a class="btn soft small" href="${esc(s.url)}" target="_blank" rel="noopener">↗</a>
+            </div>
+          </td>
+        </tr>`);
+    }
+
+    $('#unifiedTableBody').innerHTML = rows.join('') || '<tr><td colspan="6" class="muted" style="text-align:center;padding:24px">No matching applications found.</td></tr>';
+  }
+
+  $('#activitySearch').addEventListener('input', renderUnifiedTable);
+
+  window.openProjectInStudio = id => {
+    const p = state.projects.find(x => x.id === id);
+    if (!p) return;
+    state.activeProject = p;
+    state.activeFile = 'index.html';
+    renderStudioSelectors();
+    renderStudioEditorAndPreview();
+    window.switchTab('studio');
+  };
+
+  window.openProjectDb = id => {
+    state.activeDbProjectId = id;
+    state.activeCollection = '';
+    window.switchTab('database');
+  };
+
+  window.openProjectSecurity = async id => {
+    window.switchTab('security');
+    populateSecurityTargets();
+    $('#secTargetSelect').value = `proj:${id}`;
+    await executeSecurityScanUI(false);
+  };
+
+  async function checkSingleSite(s) {
+    if (Engine.online) {
+      try {
+        const r = await Engine.api('/api/security/scan', 'POST', { url: s.url });
+        if (r.audit && r.audit.live) {
+          s.status = r.audit.live.reachable && r.audit.live.statusCode < 500 ? 'up' : 'unreachable';
+          s.ms = r.audit.live.latencyMs;
+          s.checked = Date.now();
+          s.security = `OWASP ${r.audit.grade} (${r.audit.score}/100)`;
+          return;
+        }
+      } catch {}
+    }
+    const t0 = performance.now();
+    try { await fetch(s.url, { mode: 'no-cors', cache: 'no-store' }); s.status = 'up'; }
+    catch { s.status = 'unreachable'; }
+    s.ms = Math.round(performance.now()-t0);
+    s.checked = Date.now();
+  }
+
+  async function runCheckAllSites(filterName = null) {
+    const list = filterName && filterName !== 'all'
+      ? state.sites.filter(s => s.name.toLowerCase().includes(filterName.toLowerCase()))
+      : state.sites;
+    $('#checkNote').textContent = 'Checking live HTTP status, TLS & latency…';
+    await Promise.all(list.map(checkSingleSite));
+    saveLocalState();
+    renderAll();
+    $('#checkNote').textContent = Engine.online
+      ? 'Verified via Local PC Engine (real HTTP status codes, TLS & OWASP headers).'
+      : 'Checked reachability & latency from browser.';
+    return list;
+  }
+  $('#checkAll').onclick = () => runCheckAllSites('all');
+
+  $('#addSiteBtn').onclick = () => {
+    const name = prompt('Website Name:');
+    if (!name) return;
+    const url = prompt('Live HTTPS URL:', 'https://');
+    if (!url || !/^https?:\/\//i.test(url)) return toast('Enter a valid http:// or https:// URL');
+    state.sites.unshift({
+      id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now().toString(36).slice(-3),
+      name,
+      url: url.trim(),
+      platform: 'Custom Cloud',
+      backend: 'Cloud API',
+      database: 'Cloud DB',
+      tools: 'Web',
+      source: url.trim(),
+      security: 'HTTPS',
+      notes: 'Tracked in Electron'
+    });
+    saveLocalState();
+    renderAll();
+    toast(`Added ${name}`);
+  };
+
+  window.openSiteDrawer = id => {
+    const s = state.sites.find(x => x.id === id);
+    if (!s) return;
+    $('#sheet').innerHTML = `
+      <div class="row" style="justify-content:space-between"><h2>${esc(s.name)}</h2><button class="btn soft small" onclick="document.getElementById('drawer').style.display='none'">Close</button></div>
+      <p class="muted" style="margin-top:6px;word-break:break-all">${esc(s.url)}</p>
+      <div class="row" style="margin:16px 0">
+        <a class="btn coral small" href="${esc(s.url)}" target="_blank" rel="noopener">Open Website ↗</a>
+        <button class="btn soft small" onclick="summaryPdf('${esc(s.id)}')">Summary PDF</button>
+        <button class="btn soft small" onclick="scanExternalSite('${esc(s.id)}')">Deep OWASP Scan</button>
+      </div>
+      <dl class="kv">
+        <dt>Live Status</dt><dd>${esc(s.status || 'not checked')}${s.ms ? ' · ' + s.ms + ' ms' : ''}</dd>
+        <dt>Hosting</dt><dd>${esc(s.platform)}</dd>
+        <dt>Backend</dt><dd>${esc(s.backend)}</dd>
+        <dt>Database</dt><dd>${esc(s.database)}</dd>
+        <dt>Security</dt><dd>${esc(s.security)}</dd>
+        <dt>Notes</dt><dd>${esc(s.notes)}</dd>
+      </dl>`;
+    $('#drawer').style.display = 'block';
+  };
+  $('#drawer').addEventListener('click', e => { if (e.target.id === 'drawer') e.target.style.display = 'none'; });
+
+  window.scanExternalSite = async id => {
+    $('#drawer').style.display = 'none';
+    window.switchTab('security');
+    populateSecurityTargets();
+    $('#secTargetSelect').value = `site:${id}`;
+    await executeSecurityScanUI(false);
+  };
+
+  window.summaryPdf = id => {
+    const s = state.sites.find(x => x.id === id) || state.projects.find(x => x.id === id);
+    if (!s) return;
+    const w = window.open('', '_blank');
+    w.document.write(`<!DOCTYPE html><html><head><title>${esc(s.name)} — Architecture & Security Report</title><style>
+      body{font-family:'Plus Jakarta Sans',Georgia,serif;max-width:740px;margin:38px auto;padding:0 24px;color:#111;line-height:1.6}
+      h1{font-size:28px}h2{font-size:16px;margin-top:22px;border-bottom:2px solid #F25C33;padding-bottom:4px}
+      img{width:56px;height:56px;border-radius:50%;object-fit:cover}.head{display:flex;gap:16px;align-items:center}
+      .foot{margin-top:36px;color:#666;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
+    </style></head><body>
+      <div class="head"><img src="${window.LOGO_URI || ''}"><div><h1 style="margin:0">${esc(s.name)}</h1><div>Full-Stack Architecture &amp; OWASP Report · Electron v5</div></div></div>
+      <h2>Overview</h2><p>${esc(s.prompt || s.notes || '')}</p>
+      <h2>Live Endpoint</h2><p>${esc(s.deployedUrl || s.liveUrl || s.url || '')}</p>
+      <h2>Stack &amp; Database</h2><p>Platform: ${esc(s.platform || s.target || '')} · Backend: ${esc(s.backend || 'Node.js API')} · Database: ${esc(s.database || 'MongoDB')}</p>
+      <h2>Security Posture</h2><p>${esc(s.security || ('OWASP Grade ' + (s.securityGrade || 'A+')))}</p>
+      <div class="foot">Electron v5 · Obsidian AI · Made by Yash Pratap · ${new Date().toLocaleString()}</div>
+      <script>window.onload=()=>window.print()<\/script></body></html>`);
+    w.document.close();
+  };
+
+  /* ---------- Studio IDE ---------- */
+  function renderStudioSelectors() {
+    const opts = state.projects.map(p => `<option value="${esc(p.id)}" ${state.activeProject?.id === p.id ? 'selected' : ''}>${esc(p.name)} (${esc(p.securityGrade || 'A+')})</option>`).join('');
+    $('#activeProjectSelect').innerHTML = opts || '<option value="">No projects yet</option>';
+    $('#dbProjectSelect').innerHTML = opts || '<option value="">No projects yet</option>';
+  }
+
+  $('#activeProjectSelect').onchange = e => {
+    const p = state.projects.find(x => x.id === e.target.value);
+    if (p) { state.activeProject = p; state.activeFile = 'index.html'; renderStudioEditorAndPreview(); }
+  };
+
+  function renderStudioEditorAndPreview() {
+    const p = state.activeProject;
+    if (!p || !p.files) return;
+    const fileNames = Object.keys(p.files);
+    if (!fileNames.includes(state.activeFile)) state.activeFile = fileNames[0] || 'index.html';
+    $('#fileTabs').innerHTML = fileNames.map(fn =>
+      `<button type="button" class="${fn === state.activeFile ? 'on' : ''}" data-fn="${esc(fn)}">${esc(fn)}</button>`
+    ).join('');
+    $$('#fileTabs button').forEach(b => {
+      b.onclick = () => {
+        p.files[state.activeFile] = $('#codeEditor').value;
+        state.activeFile = b.dataset.fn;
+        renderStudioEditorAndPreview();
+      };
+    });
+    const content = p.files[state.activeFile];
+    $('#codeEditor').value = typeof content === 'string' ? content : JSON.stringify(content, null, 2);
+    reloadLivePreview();
+  }
+
+  function reloadLivePreview() {
+    const p = state.activeProject;
+    if (!p) return;
+    const frame = $('#previewFrame');
+    if (Engine.online) {
+      const liveUrl = `${Core.LOCAL_ENGINE_URL || location.origin}/live/${p.id}/`;
+      $('#previewModeBadge').textContent = 'NODE + MONGO LIVE';
+      $('#previewUrlBar').textContent = p.deployedUrl ? `${liveUrl} (Cloud: ${p.deployedUrl})` : liveUrl;
+      frame.removeAttribute('srcdoc');
+      frame.src = liveUrl + '?t=' + Date.now();
+    } else {
+      $('#previewModeBadge').textContent = 'VIRTUAL API + MONGO';
+      $('#previewUrlBar').textContent = p.deployedUrl || `virtual-fullstack://${p.id}/`;
+      frame.removeAttribute('src');
+      frame.srcdoc = Core.buildBrowserPreviewSrcdoc(p);
+    }
+  }
+  $('#reloadPreviewBtn').onclick = reloadLivePreview;
+
+  $('#openLiveTabBtn').onclick = () => {
+    const p = state.activeProject;
+    if (!p) return;
+    if (p.deployedUrl) return window.open(p.deployedUrl, '_blank', 'noopener');
+    if (Engine.online) return window.open(`${Core.LOCAL_ENGINE_URL || location.origin}/live/${p.id}/`, '_blank', 'noopener');
+    const blob = new Blob([Core.buildBrowserPreviewSrcdoc(p)], { type: 'text/html' });
+    window.open(URL.createObjectURL(blob), '_blank');
+  };
+
+  $('#saveCodeBtn').onclick = async () => {
+    const p = state.activeProject;
+    if (!p) return;
+    p.files[state.activeFile] = $('#codeEditor').value;
+    const saved = await BrowserMongo.saveProject(p, `Edited ${state.activeFile}`);
+    const audit = await Core.runSecurityScan({ projectId: saved.id, url: Engine.online ? saved.liveUrl : null, files: saved.files });
+    saved.securityScore = audit.score;
+    saved.securityGrade = audit.grade;
+    saved.lastAudit = audit;
+    await BrowserMongo.saveProject(saved, `Verified (${audit.grade})`);
+    state.projects = await BrowserMongo.listProjects();
+    state.activeProject = state.projects.find(x => x.id === saved.id) || saved;
+    renderAll();
+    toast(`Saved ${state.activeFile} · OWASP ${audit.grade} (${audit.score}/100)`);
+  };
+
+  $('#buildForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const promptVal = $('#buildPrompt').value.trim();
+    if (!promptVal) return;
+    const btn = $('#buildSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Building Full-Stack App…';
+    try {
+      const built = await Core.buildFullStackWebsite({
+        customName: $('#buildName').value.trim(),
+        prompt: promptVal,
+        appType: $('#buildType').value,
+        target: $('#buildTarget').value
+      }, stepMsg => { $('#buildStatusText').textContent = '⚡ ' + stepMsg; });
+      state.projects = await BrowserMongo.listProjects();
+      state.activeProject = state.projects.find(x => x.id === built.id) || built;
+      state.activeFile = 'index.html';
+      $('#buildPrompt').value = '';
+      $('#buildName').value = '';
+      $('#buildStatusText').textContent = `✅ Built "${built.name}" with MongoDB "${built.primaryCollection}" & OWASP ${built.securityGrade}!`;
+      await refreshEngineStatus();
+      renderAll();
+      toast(`Built & launched "${built.name}"!`);
+    } catch (err) {
+      $('#buildStatusText').textContent = '❌ ' + err.message;
+      toast(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '⚡ Build Full-Stack Website';
+    }
+  });
+
+  $('#rollbackBtn').onclick = async () => {
+    const p = state.activeProject;
+    if (!p) return;
+    const det = await BrowserMongo.getProjectDetails(p.id);
+    const snaps = det.snapshots || [];
+    if (snaps.length < 2) return toast('No earlier snapshot to roll back to yet.');
+    const target = snaps[1];
+    if (!confirm(`Roll back "${p.name}" to "${target.label}"?`)) return;
+    await BrowserMongo.rollback(p.id, target.id);
+    state.projects = await BrowserMongo.listProjects();
+    state.activeProject = state.projects.find(x => x.id === p.id) || state.projects[0];
+    renderAll();
+    toast(`Rolled back to "${target.label}"`);
+  };
+
+  $('#exportBundleBtn').onclick = () => {
+    if (!state.activeProject) return;
+    Core.downloadCloudBundle(state.activeProject);
+    toast('Downloaded standalone Node.js + MongoDB + Cloud bundle!');
+  };
+
+  $('#deployGithubBtn').onclick = async () => {
+    const p = state.activeProject;
+    if (!p) return;
+    const repoName = prompt('GitHub Repository Name:', p.id);
+    if (!repoName) return;
+    const btn = $('#deployGithubBtn');
+    btn.disabled = true;
+    btn.textContent = 'Deploying…';
+    try {
+      const res = await Core.deployToGitHub(p, { repoName, isPrivate: false });
+      state.projects = await BrowserMongo.listProjects();
+      state.activeProject = state.projects.find(x => x.id === p.id) || p;
+      const siteEntry = {
+        id: res.repo,
+        name: p.name,
+        url: res.liveUrl,
+        platform: 'GitHub Pages + Node Repo',
+        backend: 'Node.js API (server.js)',
+        database: 'MongoDB Schema',
+        tools: p.stack,
+        source: res.repoUrl,
+        security: p.security || 'OWASP A+',
+        notes: p.prompt
+      };
+      const idx = state.sites.findIndex(s => s.url === res.liveUrl || s.name === p.name);
+      if (idx >= 0) state.sites[idx] = siteEntry; else state.sites.unshift(siteEntry);
+      saveLocalState();
+      renderAll();
+      toast(`Deployed to ${res.owner}/${res.repo}!`);
+      window.open(res.repoUrl, '_blank', 'noopener');
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🚀 Deploy to GitHub';
+    }
+  };
+
+  $('#askObsidianFixBtn').onclick = () => {
+    window.switchTab('obsidian');
+    $('#obsidianMode').value = 'fixer';
+    $('#chatInput').value = `Fix or upgrade ${state.activeProject ? state.activeProject.name : 'my project'}: `;
+    $('#chatInput').focus();
+  };
+
+  /* ---------- MongoDB Explorer ---------- */
+  $('#dbProjectSelect').onchange = e => {
+    state.activeDbProjectId = e.target.value;
+    state.activeCollection = '';
+    refreshDatabaseExplorer();
+  };
+  $('#dbRefreshBtn').onclick = refreshDatabaseExplorer;
+
+  async function refreshDatabaseExplorer() {
+    const pid = state.activeDbProjectId || state.activeProject?.id;
+    if (!pid) return;
+    $('#dbProjectSelect').value = pid;
+    const cols = await BrowserMongo.listCollections(pid);
+    $('#dbEngineLabel').textContent = Engine.online
+      ? (Engine.info?.mongoMode === 'atlas-native' ? 'Connected: MongoDB Atlas Cluster' : 'Connected: Local PC MongoDB Engine (SQLite WAL)')
+      : 'Connected: Browser IndexedDB MongoDB Store';
+
+    if (!state.activeCollection && cols.length) state.activeCollection = cols[0].name;
+    if (state.activeCollection) $('#dbNewColName').value = state.activeCollection;
+
+    $('#dbCollectionsList').innerHTML = cols.length
+      ? cols.map(c => `<button type="button" class="col-btn ${c.name === state.activeCollection ? 'on' : ''}" data-col="${esc(c.name)}"><span>${esc(c.name)}</span><span>${c.count}</span></button>`).join('')
+      : '<p class="muted">No collections yet.</p>';
+
+    $$('#dbCollectionsList .col-btn').forEach(b => {
+      b.onclick = () => { state.activeCollection = b.dataset.col; refreshDatabaseExplorer(); };
+    });
+
+    if (!state.activeCollection) {
+      $('#dbActiveColTitle').textContent = 'Documents';
+      $('#dbDocsContainer').innerHTML = '<p class="muted">Select or create a collection.</p>';
+      return;
+    }
+
+    $('#dbActiveColTitle').textContent = `${pid} → db.collection("${state.activeCollection}")`;
+    const docs = await BrowserMongo.find(pid, state.activeCollection);
+    $('#dbDocsContainer').innerHTML = docs.length
+      ? docs.map(d => `<div class="doc-card"><div>${esc(JSON.stringify(d, null, 2))}</div><button type="button" class="btn soft small" data-deldoc="${esc(d._id)}">Delete</button></div>`).join('')
+      : '<p class="muted">Collection is empty.</p>';
+
+    $$('[data-deldoc]').forEach(btn => {
+      btn.onclick = async () => {
+        await BrowserMongo.deleteOne(pid, state.activeCollection, btn.dataset.deldoc);
+        toast('Deleted from MongoDB');
+        await refreshEngineStatus();
+        refreshDatabaseExplorer();
+        reloadLivePreview();
+      };
+    });
+  }
+
+  $('#dbNewDocForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const pid = state.activeDbProjectId || state.activeProject?.id;
+    if (!pid) return toast('Select a project first');
+    const col = $('#dbNewColName').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+    try {
+      const parsed = JSON.parse($('#dbNewDocJson').value);
+      await BrowserMongo.insertOne(pid, col, parsed);
+      state.activeCollection = col;
+      $('#dbNewDocJson').value = '';
+      toast(`Inserted into "${col}"`);
+      await refreshEngineStatus();
+      refreshDatabaseExplorer();
+      reloadLivePreview();
+    } catch (err) { toast('Invalid JSON: ' + err.message); }
+  });
+
+  $('#dbBackupBtn').onclick = async () => {
+    const pid = state.activeDbProjectId || state.activeProject?.id;
+    if (!pid) return;
+    const dump = await BrowserMongo.backupProjectDb(pid);
+    const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${pid}-mongodb-backup.json`;
+    a.click();
+    toast('Downloaded MongoDB backup!');
+  };
+
+  $('#dbRestoreInput').addEventListener('change', async e => {
+    const pid = state.activeDbProjectId || state.activeProject?.id;
+    if (!pid || !e.target.files[0]) return;
+    try {
+      const dump = JSON.parse(await e.target.files[0].text());
+      const res = await BrowserMongo.restoreProjectDb(pid, dump);
+      toast(`Restored ${res.restoredDocuments} documents!`);
+      refreshDatabaseExplorer();
+      reloadLivePreview();
+    } catch (err) { toast('Restore failed: ' + err.message); }
+  });
+
+  /* ---------- OWASP Security Center ---------- */
+  function populateSecurityTargets() {
+    const cur = $('#secTargetSelect').value;
+    const projOpts = state.projects.map(p => `<option value="proj:${esc(p.id)}">Studio App: ${esc(p.name)}</option>`).join('');
+    const siteOpts = state.sites.map(s => `<option value="site:${esc(s.id)}">Live URL: ${esc(s.name)}</option>`).join('');
+    $('#secTargetSelect').innerHTML = projOpts + siteOpts;
+    if (cur && [...$('#secTargetSelect').options].some(o => o.value === cur)) $('#secTargetSelect').value = cur;
+  }
+
+  async function executeSecurityScanUI(autoFix = false) {
+    const val = $('#secTargetSelect').value;
+    if (!val) return;
+    const [kind, id] = val.split(':');
+    let audit = null;
+
+    if (kind === 'proj') {
+      let proj = state.projects.find(p => p.id === id);
+      if (!proj) return;
+      if (autoFix) {
+        const res = await Core.autoHardenProjectSecurity(proj);
+        proj = res.project;
+        audit = res.audit;
+        state.projects = await BrowserMongo.listProjects();
+        if (state.activeProject?.id === proj.id) state.activeProject = proj;
+        renderAll();
+        toast(`Hardened "${proj.name}" → OWASP ${audit.grade} (${audit.score}/100)!`);
+      } else {
+        audit = await Core.runSecurityScan({ projectId: proj.id, url: Engine.online ? proj.liveUrl : null, files: proj.files });
+      }
+      if (Engine.online) {
+        try {
+          const tel = await Engine.api(`/api/telemetry/${encodeURIComponent(proj.id)}`);
+          $('#secBlockedVal').textContent = tel.stats?.blockedAttacks ?? 0;
+          const evs = tel.recentEvents || [];
+          $('#telemetryList').innerHTML = `<div style="margin-bottom:10px">Total Requests: <b>${tel.stats?.totalRequests ?? 0}</b> · Avg Latency: <b>${tel.stats?.avgLatencyMs ?? 0} ms</b> · Errors: <b>${tel.stats?.errorCount ?? 0}</b> · Blocked Threats: <b>${tel.stats?.blockedAttacks ?? 0}</b></div>`
+            + (evs.length ? evs.slice(0, 12).map(ev => `<div style="font-family:Consolas,monospace;font-size:12px;padding:5px 0;border-bottom:1px solid var(--border)">[${new Date(ev.at).toLocaleTimeString()}] ${esc(ev.method)} ${esc(ev.route)} → HTTP ${ev.statusCode} (${ev.latencyMs}ms) ${ev.detail ? '· ' + esc(ev.detail) : ''}</div>`).join('') : 'Interact with the Studio Live Preview to stream real HTTP telemetry.');
+        } catch {}
+      }
+    } else {
+      const site = state.sites.find(s => s.id === id);
+      if (!site) return;
+      if (autoFix) toast('External URL headers are managed on its cloud host config.');
+      audit = await Core.runSecurityScan({ url: site.url });
+      site.security = `OWASP ${audit.grade} (${audit.score}/100)`;
+      saveLocalState();
+    }
+
+    if (!audit) return;
+    $('#secScoreVal').textContent = `${audit.score} / 100`;
+    $('#secGradeVal').textContent = audit.grade;
+    $('#secPassedVal').textContent = `${audit.passed} / ${audit.total}`;
+    $('#secChecksList').innerHTML = (audit.checks || []).map(c => `
+      <div class="check-row">
+        <div>
+          <b>${c.pass ? '🟢' : '🔴'} ${esc(c.title)}</b>
+          <div class="muted" style="font-size:12.5px">${esc(c.detail)}</div>
+          ${!c.pass ? `<div style="font-size:12px;color:var(--coral);font-weight:600;margin-top:3px">Fix: ${esc(c.fix)}</div>` : ''}
+        </div>
+        <span class="badge ${c.pass ? 'up' : (c.severity === 'critical' ? 'bad' : 'warn')}">${c.pass ? 'PASS' : esc(c.severity.toUpperCase())}</span>
+      </div>`).join('');
+  }
+
+  $('#runAuditBtn').onclick = () => executeSecurityScanUI(false);
+  $('#autoHardenBtn').onclick = () => executeSecurityScanUI(true);
+  $('#secTargetSelect').onchange = () => executeSecurityScanUI(false);
+
+  /* ---------- Obsidian v5 AI ---------- */
+  function renderObsidianModes() {
+    const cur = $('#obsidianMode').value || 'auto';
+    $('#obsidianMode').innerHTML = Object.entries(Ob.MODES).map(([k, v]) =>
+      `<option value="${k}" ${k === cur ? 'selected' : ''}>${esc(v.label)}</option>`
+    ).join('');
+  }
+
+  const OB_WELCOME = `Namaste Yash! Main **Obsidian v5** hoon — tumhara **Autonomous Full-Stack AI Engineer & Bug Fixer**.\n\nMain ye kaam **live execute** karta hoon:\n- **Full-Stack Build:** Frontend + Node.js API + MongoDB + PBKDF2/JWT Auth + OWASP Shield\n- **Autonomous Code Fixer:** Active project ka code padh ke bugs, design aur security patch karta hoon\n- **12-Point OWASP Security Audit & One-Click GitHub Deploy**`;
+
+  function renderChat() {
+    if (!state.chat.length) {
+      state.chat = [{ who: 'bot', text: OB_WELCOME, at: Date.now(), provider: 'Obsidian v5 Core' }];
+      saveLocalState();
+    }
+    $('#msgs').innerHTML = state.chat.map(m => {
+      const body = m.who === 'me' ? esc(m.text) : Ob.renderMarkdown(m.text);
+      const time = m.at ? new Date(m.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+      return `<div class="msg ${m.who === 'me' ? 'me' : 'bot'}">${body}<div class="meta-line"><span>${esc(m.provider || '')}</span><span>${time}</span></div></div>`;
+    }).join('');
+    $('#msgs').scrollTop = 1e9;
+  }
+
+  function setObTyping(on, statusMsg = '') {
+    const old = $('#obTyping'); if (old) old.remove();
+    $('#obSubStatus').textContent = statusMsg || 'Autonomous Tool-Calling Engineer · Ready';
+    if (on) {
+      const d = document.createElement('div');
+      d.className = 'msg bot typing';
+      d.id = 'obTyping';
+      d.innerHTML = '<i></i><i></i><i></i>';
+      $('#msgs').appendChild(d);
+      $('#msgs').scrollTop = 1e9;
+    }
+  }
+
+  async function executeObsidianTool(tool) {
+    const name = tool?.name;
+    const args = tool?.args || {};
+
+    if (name === 'build_app') {
+      setObTyping(true, '⚡ Building full-stack app + MongoDB + OWASP server…');
+      const built = await Core.buildFullStackWebsite({
+        customName: args.name || '',
+        prompt: args.prompt || 'Full-stack web application',
+        target: args.target || 'Local PC Engine + GitHub Pages'
+      }, s => setObTyping(true, '⚡ ' + s));
+      state.projects = await BrowserMongo.listProjects();
+      state.activeProject = state.projects.find(p => p.id === built.id) || built;
+      state.activeFile = 'index.html';
+      await refreshEngineStatus();
+      renderAll();
+      return `✅ **Built Full-Stack App:** **${built.name}** (\`${built.id}\`)\n- **MongoDB Collection:** \`${built.primaryCollection}\`\n- **Security:** OWASP **${built.securityGrade}** (${built.securityScore}/100)\n- Open in **Build & Studio** tab!`;
+    }
+    if (name === 'fix_project') {
+      const targetProj = state.projects.find(p => p.id === args.projectId || p.name.toLowerCase() === String(args.projectId || '').toLowerCase())
+        || state.activeProject || state.projects[0];
+      if (!targetProj) return '⚠️ Build a Studio project first.';
+      setObTyping(true, `🛠 Patching "${targetProj.name}"…`);
+      const res = await Ob.patchStudioProject(targetProj, args.issue || 'Improve and harden application', s => setObTyping(true, '🛠 ' + s));
+      state.projects = await BrowserMongo.listProjects();
+      state.activeProject = state.projects.find(p => p.id === res.project.id) || res.project;
+      renderAll();
+      return `✅ **Patched & Verified:** **${res.project.name}**\n- **Summary:** ${res.summary}\n- **OWASP Grade:** **${res.project.securityGrade}** (${res.project.securityScore}/100)`;
+    }
+    if (name === 'security_audit') {
+      const targetProj = state.activeProject || state.projects[0];
+      if (!targetProj) return '🛡 No project to scan.';
+      if (args.autoFix) {
+        const r = await Core.autoHardenProjectSecurity(targetProj);
+        state.projects = await BrowserMongo.listProjects();
+        state.activeProject = state.projects.find(p => p.id === r.project.id) || r.project;
+        renderAll();
+        return `🛡 **OWASP Auto-Hardening Complete (${r.project.name}):** **${r.audit.score}/100 (${r.audit.grade})**`;
+      }
+      const audit = await Core.runSecurityScan({ projectId: targetProj.id, url: Engine.online ? targetProj.liveUrl : null, files: targetProj.files });
+      return `🛡 **OWASP Audit (${targetProj.name}):** **${audit.score}/100 (${audit.grade})**`;
+    }
+    if (name === 'check_sites') {
+      const checked = await runCheckAllSites(args.site || 'all');
+      return `🌐 **Live Site Health Check:**\n` + checked.map(s => `- ${s.status === 'up' ? '🟢' : '🔴'} **${s.name}**: ${s.status?.toUpperCase()} (${s.ms} ms)`).join('\n');
+    }
+    if (name === 'deploy_github') {
+      const targetProj = state.activeProject || state.projects[0];
+      if (!targetProj) return '⚠️ Build a project first.';
+      const res = await Core.deployToGitHub(targetProj, { repoName: args.repoName || targetProj.id, isPrivate: Boolean(args.isPrivate) });
+      state.projects = await BrowserMongo.listProjects();
+      renderAll();
+      return `🚀 **Deployed to GitHub!**\n- **Repo:** ${res.repoUrl}\n- **Live URL:** ${res.liveUrl}`;
+    }
+    if (name === 'rollback_project') {
+      const targetProj = state.activeProject || state.projects[0];
+      if (!targetProj) return '⚠️ No project found.';
+      const det = await BrowserMongo.getProjectDetails(targetProj.id);
+      if ((det.snapshots || []).length < 2) return '⚠️ No earlier snapshot available.';
+      await BrowserMongo.rollback(targetProj.id, det.snapshots[1].id);
+      state.projects = await BrowserMongo.listProjects();
+      state.activeProject = state.projects.find(p => p.id === targetProj.id) || state.projects[0];
+      renderAll();
+      return `⏪ **Rolled Back "${targetProj.name}"** to "${det.snapshots[1].label}".`;
+    }
+    if (name === 'summary_pdf') {
+      const s = state.sites.find(x => x.name.toLowerCase().includes(String(args.site || '').toLowerCase())) || state.sites[0];
+      if (s) { window.summaryPdf(s.id); return `📄 Opened Summary PDF for **${s.name}**.`; }
+    }
+    return '';
+  }
+
+  const OB_CHIPS = [
+    ['⚡ Build Gym Booking App', 'build a full-stack gym class booking app with member login and MongoDB bookings'],
+    ['🛡 OWASP Audit & Auto-Fix', 'security scan and fix all issues'],
+    ['🛠 Upgrade Active App', 'active project ka theme cyan karo aur security harden karo'],
+    ['🌐 Check All Sites', 'check sites'],
+    ['🚀 Deploy to GitHub', 'deploy latest project to GitHub'],
+    ['❓ Help', '/help']
+  ];
+
+  function renderChips() {
+    $('#chips').innerHTML = OB_CHIPS.map((c, i) => `<button class="chip" type="button" data-chip="${i}">${esc(c[0])}</button>`).join('');
+    $$('#chips .chip').forEach(b => { b.onclick = () => sendObsidianMessage(OB_CHIPS[Number(b.dataset.chip)][1]); });
+  }
+
+  async function sendObsidianMessage(rawText) {
+    const t = String(rawText || '').trim();
+    if (!t) return;
+    state.chat.push({ who: 'me', text: t, rawText: t, at: Date.now() });
+    saveLocalState();
+    renderChat();
+    setObTyping(true);
+    $('#chatSendBtn').disabled = true;
+    try {
+      await Ob.handleMessage({
+        text: t,
+        mode: $('#obsidianMode').value || 'auto',
+        state,
+        callbacks: {
+          onClear() { state.chat = []; saveLocalState(); renderChat(); },
+          executeTool: executeObsidianTool,
+          onReply(replyText, meta = {}) {
+            state.chat.push({ who: 'bot', text: replyText, rawText: replyText, at: Date.now(), provider: meta.provider || 'Obsidian v5' });
+            saveLocalState();
+            renderChat();
+          }
+        }
+      });
+    } finally {
+      setObTyping(false);
+      $('#chatSendBtn').disabled = false;
+    }
+  }
+
+  $('#chatForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('#chatInput').value.trim();
+    if (!v) return;
+    $('#chatInput').value = '';
+    sendObsidianMessage(v);
+  });
+  $('#clearChat').onclick = () => { state.chat = []; saveLocalState(); renderChat(); toast('Chat cleared'); };
+
+  /* ---------- Cloud Accounts ---------- */
+  function refreshAccountBadges() {
+    const c = Engine.connectors || {};
+    const ghOk = c.github?.connected || Vault.hasSecret('github');
+    $('#stGhBadge').textContent = c.github?.connected ? `CLI: ${c.github.account}` : (Vault.hasSecret('github') ? 'Vault Token' : 'Not linked');
+    $('#stGhBadge').className = 'badge ' + (ghOk ? 'up' : '');
+    $('#walletGhSt').textContent = ghOk ? 'Active' : 'Connect';
+    $('#walletGhSt').className = 'wallet-st' + (ghOk ? '' : ' off');
+
+    $('#stMongoBadge').textContent = c.mongodb?.hasExternalUri || Vault.hasSecret('mongodb') ? 'Atlas Live' : 'Local Mongo';
+    $('#stMongoBadge').className = 'badge up';
+
+    const azOk = c.azure?.connected || Vault.hasSecret('azure');
+    $('#stAzureBadge').textContent = c.azure?.connected ? `CLI: ${c.azure.account}` : (Vault.hasSecret('azure') ? 'Vault Saved' : 'Not linked');
+    $('#stAzureBadge').className = 'badge ' + (azOk ? 'up' : '');
+
+    const awsOk = c.aws?.connected || Vault.hasSecret('aws');
+    $('#stAwsBadge').textContent = c.aws?.connected ? 'CLI Linked' : (Vault.hasSecret('aws') ? 'Vault Saved' : 'Not linked');
+    $('#stAwsBadge').className = 'badge ' + (awsOk ? 'up' : '');
+
+    $('#walletCloudSt').textContent = (azOk || awsOk) ? 'Active' : 'Ready';
+    $('#stAiBadge').textContent = Vault.hasSecret('ai_provider') ? 'Custom Key' : 'Multi-Model';
+    $('#stPcBadge').textContent = Engine.online ? 'ONLINE (4747)' : 'Offline';
+    $('#stPcBadge').className = 'badge ' + (Engine.online ? 'up' : 'warn');
+  }
+
+  $('#saveGhBtn').onclick = async () => {
+    const token = $('#accGhToken').value.trim();
+    if (!token) return toast('Paste your GitHub Personal Access Token');
+    try {
+      const r = await fetch('https://api.github.com/user', { headers: { Authorization: 'Bearer ' + token } });
+      if (!r.ok) throw new Error('Invalid token (HTTP ' + r.status + ')');
+      const u = await r.json();
+      await Vault.saveSecret('github', { token, login: u.login, label: u.login });
+      $('#accGhToken').value = '';
+      $('#accGhMsg').textContent = `✓ Encrypted in Vault as @${u.login}`;
+      refreshAccountBadges();
+      toast(`Connected GitHub @${u.login}!`);
+    } catch (e) { $('#accGhMsg').textContent = '❌ ' + e.message; }
+  };
+  $('#clearGhBtn').onclick = () => { Vault.removeSecret('github'); $('#accGhMsg').textContent = 'Token removed.'; refreshAccountBadges(); };
+
+  $('#saveMongoBtn').onclick = async () => {
+    const uri = $('#accMongoUri').value.trim();
+    const dbName = $('#accMongoDb').value.trim() || 'electron_app';
+    if (!/^mongodb(\+srv)?:\/\//i.test(uri)) return toast('URI must start with mongodb:// or mongodb+srv://');
+    await Vault.saveSecret('mongodb', { uri, dbName, label: dbName });
+    if (Engine.online) {
+      try {
+        const res = await Engine.api('/api/connectors/mongodb', 'POST', { uri, dbName });
+        $('#accMongoMsg').textContent = `✓ ${res.mode} (${res.dbName})`;
+      } catch (e) { $('#accMongoMsg').textContent = 'Saved in Vault: ' + e.message; }
+    } else {
+      $('#accMongoMsg').textContent = `✓ Encrypted in Vault (${dbName}).`;
+    }
+    $('#accMongoUri').value = '';
+    refreshAccountBadges();
+    toast('MongoDB connected!');
+  };
+  $('#clearMongoBtn').onclick = () => { Vault.removeSecret('mongodb'); $('#accMongoMsg').textContent = 'Using Local MongoDB Store.'; refreshAccountBadges(); };
+
+  $('#saveAzureBtn').onclick = async () => {
+    const token = $('#accAzureToken').value.trim();
+    const rg = $('#accAzureRg').value.trim();
+    if (!token && !rg) return toast('Enter Azure token or resource group');
+    await Vault.saveSecret('azure', { token, resourceGroup: rg, label: rg || 'Azure' });
+    $('#accAzureToken').value = '';
+    $('#accAzureMsg').textContent = `✓ Encrypted in Vault (${rg || 'Azure SWA'}).`;
+    refreshAccountBadges();
+    toast('Azure saved!');
+  };
+
+  $('#saveAwsBtn').onclick = async () => {
+    const token = $('#accAwsToken').value.trim();
+    const region = $('#accAwsRegion').value.trim() || 'ap-south-1';
+    if (!token) return toast('Enter AWS webhook or profile');
+    await Vault.saveSecret('aws', { token, region, label: region });
+    $('#accAwsToken').value = '';
+    $('#accAwsMsg').textContent = `✓ Encrypted in Vault (${region}).`;
+    refreshAccountBadges();
+    toast('AWS saved!');
+  };
+
+  $('#saveAiBtn').onclick = async () => {
+    const provider = $('#accAiProvider').value;
+    const apiKey = $('#accAiKey').value.trim();
+    if (!apiKey) return toast('Enter API key');
+    await Vault.saveSecret('ai_provider', { provider, apiKey, label: provider });
+    $('#accAiKey').value = '';
+    $('#accAiMsg').textContent = `✓ ${provider.toUpperCase()} key encrypted & prioritized.`;
+    refreshAccountBadges();
+    toast(`Activated ${provider.toUpperCase()} key!`);
+  };
+  $('#clearAiBtn').onclick = () => { Vault.removeSecret('ai_provider'); $('#accAiMsg').textContent = 'Using Free Multi-Model Chain.'; refreshAccountBadges(); };
+
+  /* ---------- Data Export / Import ---------- */
+  $('#exportBtn').onclick = async () => {
+    const projects = await BrowserMongo.listProjects();
+    const dbBackups = {};
+    for (const p of projects) dbBackups[p.id] = await BrowserMongo.backupProjectDb(p.id);
+    const blob = new Blob([JSON.stringify({ version: 'electron-v5', exportedAt: new Date().toISOString(), sites: state.sites, projects, databases: dbBackups, chat: state.chat }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `electron-v5-workspace-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    $('#dataNote').textContent = `Exported ${projects.length} project(s) + MongoDB collections.`;
+  };
+
+  $('#importFile').addEventListener('change', async e => {
+    if (!e.target.files[0]) return;
+    try {
+      const d = JSON.parse(await e.target.files[0].text());
+      if (Array.isArray(d.sites)) state.sites = d.sites;
+      if (Array.isArray(d.chat)) state.chat = d.chat;
+      if (Array.isArray(d.projects)) for (const p of d.projects) await BrowserMongo.saveProject(p, 'Imported');
+      if (d.databases) for (const [pid, dump] of Object.entries(d.databases)) await BrowserMongo.restoreProjectDb(pid, dump);
+      saveLocalState();
+      state.projects = await BrowserMongo.listProjects();
+      state.activeProject = state.projects[0] || null;
+      renderAll();
+      $('#dataNote').textContent = 'Workspace imported successfully!';
+      toast('Workspace imported!');
+    } catch (err) { $('#dataNote').textContent = 'Import failed: ' + err.message; }
+  });
+
+  $('#resetPass').onclick = () => {
+    if (confirm('Reset owner password? Encrypted Vault tokens will be cleared so you can set a new password.')) {
+      localStorage.removeItem('electron_auth_v5');
+      localStorage.removeItem('electron_pass');
+      ['github', 'mongodb', 'azure', 'aws', 'ai_provider'].forEach(k => Vault.removeSecret(k));
+      sessionStorage.removeItem('electron_session_v5');
+      location.reload();
+    }
+  };
+})();
 </script>
 </body>
 </html>

@@ -1,0 +1,14 @@
+{
+  "name": "electron-platform",
+  "version": "5.0.0",
+  "description": "Electron Full-Stack AI Web Builder, MongoDB/SQLite Runtime, OWASP Security Engine & Cloud Control Plane — Made by Yash Pratap",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "author": "Yash Pratap",
+  "license": "MIT"
+}
