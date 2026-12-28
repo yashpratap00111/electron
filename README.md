@@ -2,10 +2,7 @@
 
 **Made by Yash Pratap** — Build, secure, preview, and deploy complete full-stack web applications (Frontend + Node.js API + MongoDB + OWASP Security) from a single prompt, operated by **Obsidian v5**, an autonomous tool-calling AI engineer and bug fixer.
 
-## Live Hosted Control Plane
-https://yashpratap00111.github.io/electron/
-
-## Dual-Mode Architecture (Cloud Web + Local PC Engine)
+## Architecture (Zero-Trust Local PC Full-Stack Engine)
 
 1. **Local PC Full-Stack Engine (`node server.js` / `start-electron.cmd`):**
    - Runs natively on Windows/macOS/Linux (Node.js 22+, zero mandatory `npm install` packages).
