@@ -25,147 +25,134 @@
     }
   };
 
-  /* ==================== 1. AES-256-GCM Cryptographic Vault & PBKDF2 Auth ==================== */
+  /* ==================== 1. Zero-Trust Server-RAM & Ephemeral Memory Vault (Zero localStorage Keys!) ==================== */
+  const SECRET_FIREWALL_REGEX = /\b(ghp_[A-Za-z0-9]{25,}|gho_[A-Za-z0-9]{25,}|github_pat_[A-Za-z0-9_]{25,}|sk-[A-Za-z0-9]{25,}|gsk_[A-Za-z0-9]{25,}|AIza[0-9A-Za-z_-]{32,}|AKIA[0-9A-Z]{16})\b|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|mongodb\+srv:\/\/[^/\s'"]+:[^@\s'"]+@cluster/i;
+
+  function checkSecretFirewall(filesObj) {
+    for (const [fname, content] of Object.entries(filesObj || {})) {
+      const txt = typeof content === 'string' ? content : JSON.stringify(content);
+      const m = txt.match(SECRET_FIREWALL_REGEX);
+      if (m && !txt.includes('REDACTED_MOVED_TO_ENV')) {
+        throw new Error(`Secret Firewall Blocked: Live credential "${m[0].slice(0, 8)}••••" detected in "${fname}". Never publish API keys!`);
+      }
+    }
+  }
+
+  // Ephemeral RAM-only encrypted store for Remote Web Mode (never touches localStorage!)
+  let _ramAesKey = null;
+  const _ramVault = new Map();
+  let _serverVaultSummary = {};
+
+  // Purge any legacy localStorage vault entries from older versions immediately
+  ['electron_auth_v5', 'electron_pass', 'electron_vault_github', 'electron_vault_mongodb', 'electron_vault_azure', 'electron_vault_aws', 'electron_vault_ai_provider'].forEach(k => {
+    try { localStorage.removeItem(k); } catch {}
+  });
+
   const Vault = {
-    _key: null,
-    _lockUntil: 0,
-    _fails: 0,
-
-    hasOwnerPassword() {
-      return Boolean(localStorage.getItem('electron_auth_v5') || localStorage.getItem('electron_pass'));
-    },
-
-    async _deriveBitsAndKey(password, saltBytes) {
-      const enc = new TextEncoder();
-      const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits', 'deriveKey']);
-      const bits = await crypto.subtle.deriveBits(
-        { name: 'PBKDF2', salt: saltBytes, iterations: 120000, hash: 'SHA-256' },
-        baseKey,
-        256
-      );
-      const aesKey = await crypto.subtle.deriveKey(
-        { name: 'PBKDF2', salt: saltBytes, iterations: 120000, hash: 'SHA-256' },
-        baseKey,
+    async initRamKey(passphrase) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+      _ramAesKey = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: 210000, hash: 'SHA-256' },
+        base,
         { name: 'AES-GCM', length: 256 },
         false,
         ['encrypt', 'decrypt']
       );
-      const verifier = [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
-      return { verifier, aesKey };
     },
 
-    async setupPassword(password) {
-      const salt = crypto.getRandomValues(new Uint8Array(16));
-      const { verifier, aesKey } = await this._deriveBitsAndKey(password, salt);
-      // Double-hash verifier so encryption key bits cannot be reversed from verifier
-      const vHashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('verify:' + verifier));
-      const vHash = [...new Uint8Array(vHashBuf)].map(b => b.toString(16).padStart(2, '0')).join('');
-      localStorage.setItem('electron_auth_v5', JSON.stringify({
-        salt: [...salt],
-        vHash,
-        iterations: 120000,
-        algo: 'PBKDF2-SHA256 + AES-256-GCM'
-      }));
-      localStorage.removeItem('electron_pass');
-      this._key = aesKey;
-      sessionStorage.setItem('electron_session_v5', '1');
-      return true;
+    setServerSummary(summaryObj) {
+      _serverVaultSummary = summaryObj || {};
     },
 
-    async unlock(password) {
-      if (Date.now() < this._lockUntil) {
-        const secs = Math.ceil((this._lockUntil - Date.now()) / 1000);
-        throw new Error(`Brute-force protection active. Wait ${secs}s before retrying.`);
-      }
-      const v5Raw = localStorage.getItem('electron_auth_v5');
-      if (v5Raw) {
-        const meta = JSON.parse(v5Raw);
-        const salt = new Uint8Array(meta.salt);
-        const { verifier, aesKey } = await this._deriveBitsAndKey(password, salt);
-        const vHashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('verify:' + verifier));
-        const vHash = [...new Uint8Array(vHashBuf)].map(b => b.toString(16).padStart(2, '0')).join('');
-        if (vHash !== meta.vHash) {
-          this._fails++;
-          if (this._fails >= 5) { this._lockUntil = Date.now() + 30000; this._fails = 0; }
-          throw new Error('Wrong owner password.');
-        }
-        this._fails = 0;
-        this._key = aesKey;
-        sessionStorage.setItem('electron_session_v5', '1');
-        return true;
-      }
-      // Seamless migration from legacy SHA-256 gate if user had an existing password
-      const legacy = localStorage.getItem('electron_pass');
-      if (legacy) {
-        const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('electron:' + password));
-        const hex = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-        if (hex !== legacy) {
-          this._fails++;
-          if (this._fails >= 5) { this._lockUntil = Date.now() + 30000; this._fails = 0; }
-          throw new Error('Wrong owner password.');
-        }
-        await this.setupPassword(password);
-        return true;
-      }
-      return this.setupPassword(password);
-    },
-
-    isUnlocked() {
-      return Boolean(this._key);
-    },
-
-    async saveSecret(name, plainObj) {
-      if (!this._key) throw new Error('Vault is locked. Sign in with owner password first.');
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const encoded = new TextEncoder().encode(JSON.stringify(plainObj));
-      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, this._key, encoded);
-      LS.set('vault_' + name, { iv: [...iv], data: [...new Uint8Array(cipher)], updatedAt: Date.now() });
-      LS.set('vault_meta_' + name, { configured: true, updatedAt: Date.now(), label: plainObj.label || name });
-    },
-
-    async loadSecret(name) {
-      const rec = LS.get('vault_' + name, null);
-      if (!rec || !this._key) return null;
-      try {
-        const plainBuf = await crypto.subtle.decrypt(
-          { name: 'AES-GCM', iv: new Uint8Array(rec.iv) },
-          this._key,
-          new Uint8Array(rec.data)
-        );
-        return JSON.parse(new TextDecoder().decode(plainBuf));
-      } catch {
-        return null;
-      }
+    getMasked(name) {
+      return _serverVaultSummary[name]?.masked || (_ramVault.has(name) ? 'RAM-Encrypted' : null);
     },
 
     hasSecret(name) {
-      return Boolean(LS.get('vault_meta_' + name, null)?.configured);
+      if (Engine.online) return Boolean(_serverVaultSummary[name]?.configured);
+      return _ramVault.has(name);
     },
 
-    removeSecret(name) {
-      LS.del('vault_' + name);
-      LS.del('vault_meta_' + name);
+    async saveSecret(name, plainObj) {
+      if (Engine.online) {
+        const res = await Engine.api('/api/vault/save', 'POST', { name, secret: plainObj });
+        _serverVaultSummary[name] = { configured: true, masked: res.masked, updatedAt: Date.now() };
+        return res;
+      }
+      if (!_ramAesKey) throw new Error('Session key not initialized.');
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, _ramAesKey, new TextEncoder().encode(JSON.stringify(plainObj)));
+      _ramVault.set(name, { iv, cipher });
+      return { ok: true, masked: 'RAM-Encrypted' };
+    },
+
+    async loadSecret(name) {
+      // In PC Engine mode, raw secrets stay exclusively on the server and are NEVER loaded into browser JS!
+      if (Engine.online) return null;
+      const rec = _ramVault.get(name);
+      if (!rec || !_ramAesKey) return null;
+      try {
+        const dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: rec.iv }, _ramAesKey, rec.cipher);
+        return JSON.parse(new TextDecoder().decode(dec));
+      } catch { return null; }
+    },
+
+    async removeSecret(name) {
+      if (Engine.online) {
+        await Engine.api(`/api/vault/${encodeURIComponent(name)}`, 'DELETE');
+        delete _serverVaultSummary[name];
+        return;
+      }
+      _ramVault.delete(name);
+    },
+
+    wipeSession() {
+      _ramAesKey = null;
+      _ramVault.clear();
+      _serverVaultSummary = {};
     }
   };
 
-  /* ==================== 2. Dual-Mode Engine Bridge & PC Disk Folder Access ==================== */
+  /* ==================== 2. Zero-Trust Engine Bridge (HttpOnly Session + X-CSRF-Token) ==================== */
   const Engine = {
     online: false,
     info: null,
     connectors: null,
     pcDirHandle: null,
+    csrfToken: window.__ELECTRON_CSRF__ || '',
+    sessionToken: window.__ELECTRON_SID__ || '',
+
+    setSession(csrf, sid) {
+      if (csrf) this.csrfToken = csrf;
+      if (sid) this.sessionToken = sid;
+    },
 
     async probe() {
       try {
         const ctl = new AbortController();
-        const t = setTimeout(() => ctl.abort(), 2500);
-        const r = await fetch(`${LOCAL_ENGINE_URL}/api/engine/status`, { signal: ctl.signal });
+        const t = setTimeout(() => ctl.abort(), 3000);
+        const headers = {};
+        if (this.sessionToken) headers['X-Electron-Session'] = this.sessionToken;
+        const r = await fetch(`${LOCAL_ENGINE_URL}/api/engine/status`, {
+          credentials: 'include',
+          headers,
+          signal: ctl.signal
+        });
         clearTimeout(t);
+        if (r.status === 401) {
+          this.online = false;
+          if (typeof window.__ELECTRON_FORCE_LOCK__ === 'function') window.__ELECTRON_FORCE_LOCK__('Session expired or locked.');
+          return false;
+        }
         if (r.ok) {
           this.info = await r.json();
           this.online = Boolean(this.info && this.info.online);
-          const cr = await fetch(`${LOCAL_ENGINE_URL}/api/connectors/status`);
-          if (cr.ok) this.connectors = (await cr.json()).connectors;
+          const cr = await fetch(`${LOCAL_ENGINE_URL}/api/connectors/status`, { credentials: 'include', headers });
+          if (cr.ok) {
+            this.connectors = (await cr.json()).connectors;
+            Vault.setServerSummary(this.connectors?.vaultSummary || {});
+          }
           return true;
         }
       } catch {}
@@ -174,12 +161,25 @@
     },
 
     async api(path, method = 'GET', body = null) {
+      const headers = {};
+      if (body) headers['Content-Type'] = 'application/json';
+      if (this.csrfToken && !['GET', 'HEAD'].includes(method.toUpperCase())) {
+        headers['X-CSRF-Token'] = this.csrfToken;
+      }
+      if (this.sessionToken) {
+        headers['X-Electron-Session'] = this.sessionToken;
+      }
       const r = await fetch(`${LOCAL_ENGINE_URL}${path}`, {
         method,
-        headers: body ? { 'Content-Type': 'application/json' } : {},
+        credentials: 'include',
+        headers,
         body: body ? JSON.stringify(body) : undefined
       });
-      const json = await r.json();
+      const json = await r.json().catch(() => ({}));
+      if (r.status === 401 && json.authRequired) {
+        if (typeof window.__ELECTRON_FORCE_LOCK__ === 'function') window.__ELECTRON_FORCE_LOCK__('Session expired — please unlock again.');
+        throw new Error('Vault session locked.');
+      }
       if (!r.ok && !json.ok) throw new Error(json.error || `Engine HTTP ${r.status}`);
       return json;
     },
@@ -443,10 +443,20 @@
     }
   };
 
-  /* ==================== 4. Multi-Provider AI Gateway (Custom Vault Keys + Free AI Chain) ==================== */
-  async function callAIGateway(messages, { maxTokens = 3200, temperature = 0.35, jsonMode = false } = {}) {
-    // 1. Check if user configured their own high-speed API key in Encrypted Vault
-    const customAi = await Vault.loadSecret('ai_provider');
+  /* ==================== 4. Multi-Provider AI Gateway (Server-Vault Proxy First — Zero Browser Key Exposure!) ==================== */
+  async function callAIGateway(messages, { maxTokens = 3200, temperature = 0.35 } = {}) {
+    // 1. In Local PC Engine mode, route through Server-Side AI Proxy so API keys NEVER enter the browser!
+    if (Engine.online && Vault.hasSecret('ai_provider')) {
+      try {
+        const proxied = await Engine.api('/api/ai/chat', 'POST', { messages, maxTokens, temperature });
+        if (proxied && proxied.ok && proxied.text) {
+          return { text: proxied.text, provider: proxied.provider };
+        }
+      } catch {}
+    }
+
+    // 1b. Remote Web Mode ephemeral RAM key (never stored in localStorage)
+    const customAi = !Engine.online ? await Vault.loadSecret('ai_provider') : null;
     if (customAi && customAi.apiKey) {
       try {
         if (customAi.provider === 'gemini') {
@@ -1499,10 +1509,8 @@ Return ONLY valid JSON with this exact shape (no markdown commentary outside JSO
     return { project: saved, audit };
   }
 
-  /* ==================== 8. Real Cloud Deployment (GitHub REST / CLI + Cloud Bundle Export) ==================== */
+  /* ==================== 8. Real Cloud Deployment (Secret-Firewall Enforced!) ==================== */
   async function deployToGitHub(project, { repoName, isPrivate = false } = {}) {
-    const ghSecret = await Vault.loadSecret('github');
-    const token = ghSecret?.token || '';
     const cleanRepo = (repoName || project.id).toLowerCase().replace(/[^a-z0-9-_]/g, '-');
 
     const deployFiles = {
@@ -1514,19 +1522,24 @@ Return ONLY valid JSON with this exact shape (no markdown commentary outside JSO
       'README.md': `# ${project.name}\n\n${project.prompt || ''}\n\n- **Stack:** ${project.stack}\n- **Security:** ${project.security || 'OWASP Hardened'}\n- **Built with:** Electron v5 Full-Stack Engine by Yash Pratap\n`
     };
 
+    // Client-side Secret Firewall check before network call (server ALSO enforces its own Secret Firewall!)
+    checkSecretFirewall(deployFiles);
+
     if (Engine.online) {
       const res = await Engine.api('/api/deploy/github', 'POST', {
         repoName: cleanRepo,
         description: project.prompt || project.name,
         isPrivate,
-        files: deployFiles,
-        token
+        files: deployFiles
       });
       project.repoUrl = res.repoUrl;
       project.deployedUrl = res.liveUrl;
       await BrowserMongo.saveProject(project, `Deployed to GitHub (${res.owner}/${res.repo})`);
       return res;
     }
+
+    const ghSecret = await Vault.loadSecret('github');
+    const token = ghSecret?.token || '';
 
     // Pure Browser Direct GitHub REST API Deploy
     if (!token) {

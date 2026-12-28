@@ -1,0 +1,557 @@
+<!-- ==================== MAIN FINEXY-STYLE SHELL ==================== -->
+<div id="app">
+  <!-- Top Floating Header -->
+  <header class="topbar">
+    <div class="brand-box">
+      <div class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+      </div>
+      <span class="brand-title">Electron</span>
+    </div>
+
+    <nav class="top-pill-nav">
+      <button data-tab="home" class="on">Overview</button>
+      <button data-tab="studio">Build &amp; Studio</button>
+      <button data-tab="database">MongoDB</button>
+      <button data-tab="security">Security</button>
+      <button data-tab="obsidian">Obsidian AI</button>
+      <button data-tab="accounts">Accounts</button>
+      <button data-tab="data">Reports &amp; Data</button>
+    </nav>
+
+    <div class="top-right">
+      <div class="icon-cluster">
+        <button class="icon-btn" type="button" title="Build New App" onclick="switchTab('studio')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button class="icon-btn" type="button" title="Security Center" onclick="switchTab('security')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="notif-dot"></span>
+        </button>
+        <button class="icon-btn" type="button" id="engineBadge" title="Re-check Local PC Engine">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+        </button>
+      </div>
+
+      <div class="profile-pill" onclick="switchTab('accounts')" title="Manage Connected Cloud Accounts">
+        <img class="logoimg" alt="Yash Pratap">
+        <div class="profile-meta">
+          <b>Yash Pratap</b>
+          <span><i class="status-dot" id="engineDot"></i><span id="engineText">Checking Engine…</span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell-body">
+    <!-- Left Vertical Floating Icon Rail (Exact 3-Pill Stack) -->
+    <aside class="left-rail">
+      <!-- Theme Sun / Moon Pill -->
+      <div class="rail-pill">
+        <button class="rail-btn on" id="themeLightBtn" type="button" title="Light Mode">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+        </button>
+        <button class="rail-btn" id="themeDarkBtn" type="button" title="Dark Mode">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+
+      <!-- Primary Navigation Icons Pill -->
+      <div class="rail-pill" id="railNav">
+        <button class="rail-btn on" data-rail="home" type="button" title="Overview">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/></svg>
+        </button>
+        <button class="rail-btn" data-rail="studio" type="button" title="Build & Studio IDE">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </button>
+        <button class="rail-btn" data-rail="obsidian" type="button" title="Obsidian v5 AI">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </button>
+        <button class="rail-btn" data-rail="database" type="button" title="MongoDB Collections">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+        </button>
+        <button class="rail-btn" data-rail="security" type="button" title="OWASP Security Center">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </button>
+        <button class="rail-btn" data-rail="accounts" type="button" title="Cloud Accounts">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+        </button>
+        <button class="rail-btn" data-rail="data" type="button" title="Workspace Backup & Settings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+
+      <!-- Bottom Help & Lock Vault Pill -->
+      <div class="rail-pill">
+        <button class="rail-btn" type="button" title="Ask Obsidian Help" onclick="switchTab('obsidian')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        </button>
+        <button class="rail-btn" id="signOut" type="button" title="Lock Vault & Sign Out">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Dynamic Pages Area -->
+    <main>
+      <!-- ==================== 1. OVERVIEW (FINEXY BENTO DASHBOARD) ==================== -->
+      <section data-page="home">
+        <div class="greeting-bar">
+          <div>
+            <h1 id="greetingTitle">Good morning, Yash</h1>
+            <p>Stay on top of your full-stack builds, monitor MongoDB &amp; cloud deployments, and track OWASP security.</p>
+          </div>
+          <div class="row">
+            <button class="btn soft small" id="mountPcBtn" type="button">Mount PC Folder</button>
+            <button class="btn coral small" type="button" onclick="switchTab('studio')">+ New Full-Stack Build</button>
+          </div>
+        </div>
+
+        <!-- Top 3 Bento Cards -->
+        <div class="overview-top">
+          <!-- Left Card: Control & Cloud Runtimes ("Total Balance / Wallets" style) -->
+          <div class="bento-card">
+            <div class="row" style="justify-content:space-between">
+              <span class="muted" style="font-weight:600">Platform Security &amp; Fleet</span>
+              <span class="badge up" id="stEngineMode">PC Server Live</span>
+            </div>
+            <div class="hero-number" id="stTotalApps">4 Apps</div>
+            <div class="row" style="gap:8px">
+              <span class="trend up" id="stSecAvg">↑ 98% OWASP Shield</span>
+              <span class="muted" style="font-size:12px" id="stEngineSub">Node + MongoDB Active</span>
+            </div>
+
+            <div class="action-pair">
+              <button class="btn" type="button" onclick="switchTab('studio')">⚡ Build App</button>
+              <button class="btn soft" type="button" onclick="switchTab('obsidian')">✦ Ask Obsidian</button>
+            </div>
+
+            <div class="wallets-box">
+              <div class="wallets-head">Runtimes <span>| Total 3 cloud connectors</span></div>
+              <div class="wallets-grid">
+                <div class="wallet-mini" onclick="switchTab('accounts')" style="cursor:pointer">
+                  <div class="wallet-top"><span>🐙 GitHub</span><span>⋮</span></div>
+                  <div class="wallet-val" id="walletGhVal">Pages</div>
+                  <div class="wallet-lim">yashpratap00111</div>
+                  <div class="wallet-st" id="walletGhSt">Active</div>
+                </div>
+                <div class="wallet-mini" onclick="switchTab('database')" style="cursor:pointer">
+                  <div class="wallet-top"><span>🍃 Mongo</span><span>⋮</span></div>
+                  <div class="wallet-val" id="stDbDocs">Live DB</div>
+                  <div class="wallet-lim" id="stDbSub">SQLite WAL / Atlas</div>
+                  <div class="wallet-st">Active</div>
+                </div>
+                <div class="wallet-mini" onclick="switchTab('accounts')" style="cursor:pointer">
+                  <div class="wallet-top"><span>☁️ Cloud</span><span>⋮</span></div>
+                  <div class="wallet-val">AZ / AWS</div>
+                  <div class="wallet-lim">SWA &amp; Docker</div>
+                  <div class="wallet-st" id="walletCloudSt">Ready</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Card: 2x2 Metric Quad (Top-Left Vibrant Coral!) -->
+          <div class="bento-card" style="padding:16px">
+            <div class="quad-grid">
+              <div class="quad-tile coral" onclick="switchTab('studio')" style="cursor:pointer">
+                <div class="quad-top">
+                  <span class="quad-label">Studio Projects</span>
+                  <span class="quad-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>
+                </div>
+                <div>
+                  <div class="quad-val" id="tileProjectsCount">1</div>
+                  <span class="trend on-coral">↑ Full-Stack Ready</span>
+                </div>
+              </div>
+
+              <div class="quad-tile" onclick="document.getElementById('checkAll').click()" style="cursor:pointer">
+                <div class="quad-top">
+                  <span class="quad-label">Cloud Websites</span>
+                  <span class="quad-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/></svg></span>
+                </div>
+                <div>
+                  <div class="quad-val" id="tileSitesCount">3</div>
+                  <span class="trend down" id="tileSitesUp">Live Monitored</span>
+                </div>
+              </div>
+
+              <div class="quad-tile" onclick="switchTab('database')" style="cursor:pointer">
+                <div class="quad-top">
+                  <span class="quad-label">MongoDB Docs</span>
+                  <span class="quad-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.6 3.6 3 8 3s8-1.4 8-3V5"/></svg></span>
+                </div>
+                <div>
+                  <div class="quad-val" id="tileMongoCount">2+</div>
+                  <span class="trend up">↑ ACID &amp; Indexed</span>
+                </div>
+              </div>
+
+              <div class="quad-tile" onclick="switchTab('security')" style="cursor:pointer">
+                <div class="quad-top">
+                  <span class="quad-label">OWASP Grade</span>
+                  <span class="quad-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+                </div>
+                <div>
+                  <div class="quad-val" id="tileOwaspVal">A+</div>
+                  <span class="trend up">↑ 12-Point Shield</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Card: Stacked Striped Coral + Black Capsule Chart -->
+          <div class="bento-card">
+            <div class="card-title">System Performance &amp; Security</div>
+            <div class="card-sub">Live API health, response speed &amp; OWASP protection layers</div>
+            <div class="chart-box">
+              <div class="chart-legend">
+                <span>Requests &amp; Shield</span>
+                <div class="legend-items">
+                  <span><i class="leg-dot" style="background:var(--coral)"></i>Security Checks</span>
+                  <span><i class="leg-dot" style="background:var(--dark-pill)"></i>API &amp; DB Ops</span>
+                </div>
+              </div>
+              <div class="bars-stage">
+                <div class="y-axis"><span>100</span><span>80</span><span>60</span><span>40</span><span>20</span><span>00</span></div>
+                <div class="bars-row" id="telemetryChartBars"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Row: Left Stacked (OWASP Limit Bar + My App Cards) + Right Unified Table -->
+        <div class="overview-bottom">
+          <div class="left-stack">
+            <!-- Striped OWASP Compliance Progress Card -->
+            <div class="bento-card">
+              <div class="card-title">OWASP Security Posture</div>
+              <div class="striped-track">
+                <div class="striped-fill" id="owaspProgressFill" style="width:94%"></div>
+              </div>
+              <div class="limit-labels">
+                <span><b id="owaspSpentLabel">94 / 100</b> security score</span>
+                <span id="owaspTotalLabel">Target: 100 (A+)</span>
+              </div>
+            </div>
+
+            <!-- Visual Credit-Card Style Live App Cards -->
+            <div class="bento-card">
+              <div class="card-head" style="margin-bottom:4px">
+                <span class="card-title">Live App Cards</span>
+                <button class="btn soft small" type="button" onclick="switchTab('studio')">+ Build new</button>
+              </div>
+              <div class="cards-carousel" id="appCardsRow"></div>
+            </div>
+          </div>
+
+          <!-- Wide Activity & Managed Fleet Table -->
+          <div class="bento-card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Managed Websites &amp; Studio Apps</div>
+                <div class="card-sub" id="checkNote">Real HTTP status, OWASP grades &amp; instant Studio controls</div>
+              </div>
+              <div class="table-toolbar">
+                <div class="search-pill">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <input id="activitySearch" type="search" placeholder="Search apps or stacks…">
+                </div>
+                <button class="btn soft small" id="checkAll" type="button">Check Live ↻</button>
+                <button class="btn soft small" id="addSiteBtn" type="button">+ Track URL</button>
+              </div>
+            </div>
+
+            <div style="overflow-x:auto">
+              <table class="clean-table">
+                <thead>
+                  <tr>
+                    <th>App ID</th>
+                    <th>Application</th>
+                    <th>Database / Stack</th>
+                    <th>Security</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="unifiedTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. BUILD & FULL-STACK STUDIO IDE ==================== -->
+      <section data-page="studio" hidden>
+        <div class="sec-head">
+          <div>
+            <h2>Full-Stack Prompt Builder &amp; Studio IDE</h2>
+            <p class="muted">Generate complete Frontend + Node.js API + MongoDB + PBKDF2/JWT Auth + OWASP Shield from one prompt.</p>
+          </div>
+          <div class="row">
+            <select id="activeProjectSelect" style="width:auto;min-width:220px;border-radius:999px;padding:8px 14px"></select>
+            <button class="btn soft small" id="rollbackBtn" type="button">Rollback</button>
+            <button class="btn soft small" id="exportBundleBtn" type="button">Download Bundle</button>
+            <button class="btn coral small" id="deployGithubBtn" type="button">🚀 Deploy to GitHub</button>
+          </div>
+        </div>
+
+        <div class="bento-card">
+          <form id="buildForm" style="display:grid;gap:12px">
+            <div class="row">
+              <input id="buildName" placeholder="Brand / App Name (optional — AI names it automatically)" style="flex:1;min-width:200px">
+              <select id="buildType" style="flex:1;min-width:210px">
+                <option>Full app (frontend + Node API + MongoDB + Auth)</option>
+                <option>Booking &amp; Appointment System (with MongoDB)</option>
+                <option>E-Commerce Store &amp; Inventory (with MongoDB)</option>
+                <option>SaaS Admin Dashboard &amp; Tracker</option>
+                <option>Portfolio &amp; Lead Capture CRM</option>
+              </select>
+              <select id="buildTarget" style="flex:1;min-width:210px">
+                <option value="Local PC Engine + GitHub Pages">Local PC Engine + GitHub Pages</option>
+                <option value="Azure (App Service + MongoDB Atlas)">Azure (Static Web Apps + MongoDB)</option>
+                <option value="AWS (App Runner / Amplify + MongoDB)">AWS (Amplify / Docker + MongoDB)</option>
+              </select>
+            </div>
+            <textarea id="buildPrompt" rows="3" placeholder="Describe your full-stack website… e.g. Build a clinic appointment booking app with patient login, doctor selection, booking date, and MongoDB bookings collection" required></textarea>
+            <div class="row" style="justify-content:space-between">
+              <span class="muted" id="buildStatusText">Compiles HTML/CSS/JS + Node.js server + MongoDB schema + 12-point OWASP security headers.</span>
+              <button class="btn coral" type="submit" id="buildSubmitBtn">⚡ Build Full-Stack Website</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="studio-grid">
+          <div class="bento-card code-box">
+            <div class="file-tabs" id="fileTabs"></div>
+            <textarea id="codeEditor" spellcheck="false"></textarea>
+            <div class="row" style="padding:10px 15px;border-top:1px solid var(--border);justify-content:space-between;background:var(--subtle)">
+              <span class="muted" style="font-size:12px" id="editorNote">Auto-saves rollback snapshot on every update.</span>
+              <div class="row">
+                <button class="btn soft small" id="askObsidianFixBtn" type="button">Ask Obsidian to Fix / Edit</button>
+                <button class="btn small" id="saveCodeBtn" type="button">Save &amp; Hot-Reload</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bento-card preview-box">
+            <div class="preview-bar">
+              <span class="badge up" id="previewModeBadge">LIVE RUNTIME</span>
+              <div class="preview-url" id="previewUrlBar">Loading preview…</div>
+              <button class="btn soft small" id="reloadPreviewBtn" type="button">Reload</button>
+              <button class="btn soft small" id="openLiveTabBtn" type="button">Open Tab ↗</button>
+            </div>
+            <iframe id="previewFrame" title="Live Full-Stack Preview"></iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. MONGODB DATABASE EXPLORER ==================== -->
+      <section data-page="database" hidden>
+        <div class="sec-head">
+          <div>
+            <h2>MongoDB Document Explorer &amp; Backups</h2>
+            <p class="muted" id="dbEngineLabel">Inspect collections, insert/delete JSON documents, and run one-click backups.</p>
+          </div>
+          <div class="row">
+            <select id="dbProjectSelect" style="width:auto;min-width:220px;border-radius:999px;padding:8px 14px"></select>
+            <button class="btn soft small" id="dbRefreshBtn" type="button">Refresh</button>
+            <button class="btn soft small" id="dbBackupBtn" type="button">Backup JSON</button>
+            <label class="btn coral small" style="cursor:pointer">Restore JSON<input type="file" id="dbRestoreInput" accept=".json" hidden></label>
+          </div>
+        </div>
+
+        <div class="db-layout">
+          <div class="bento-card">
+            <div class="card-title" style="margin-bottom:10px">Collections</div>
+            <div id="dbCollectionsList"></div>
+            <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
+            <form id="dbNewDocForm" style="display:grid;gap:9px">
+              <input id="dbNewColName" placeholder="Collection (e.g. bookings)" required>
+              <textarea id="dbNewDocJson" rows="4" placeholder='{"customerName":"Yash","status":"Confirmed"}' style="font-family:Consolas,monospace;font-size:12px" required></textarea>
+              <button class="btn small" type="submit">+ Insert Document</button>
+            </form>
+          </div>
+
+          <div class="bento-card">
+            <div class="card-head">
+              <span class="card-title" id="dbActiveColTitle">Documents</span>
+              <span class="badge up">ACID Persisted</span>
+            </div>
+            <div id="dbDocsContainer" style="display:grid;gap:10px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. 12-POINT OWASP SECURITY CENTER ==================== -->
+      <section data-page="security" hidden>
+        <div class="sec-head">
+          <div>
+            <h2>12-Point OWASP Security Center &amp; Live Telemetry</h2>
+            <p class="muted">Audit HTTP headers, CSP/HSTS, secrets, XSS sinks, rate limiting &amp; NoSQL injection protection.</p>
+          </div>
+          <div class="row">
+            <select id="secTargetSelect" style="width:auto;min-width:230px;border-radius:999px;padding:8px 14px"></select>
+            <button class="btn soft small" id="runAuditBtn" type="button">Run Deep Scan</button>
+            <button class="btn coral small" id="autoHardenBtn" type="button">⚡ Auto-Fix All Vulnerabilities</button>
+          </div>
+        </div>
+
+        <div class="stats-4">
+          <div class="bento-card stat-tile"><b id="secScoreVal">—</b><span>Security Score (0–100)</span></div>
+          <div class="bento-card stat-tile"><b id="secGradeVal">—</b><span>OWASP Compliance Grade</span></div>
+          <div class="bento-card stat-tile"><b id="secPassedVal">—</b><span>Checks Passing</span></div>
+          <div class="bento-card stat-tile"><b id="secBlockedVal">0</b><span>Blocked Attacks / Rate-Limits</span></div>
+        </div>
+
+        <div class="bento-card" style="margin-top:16px">
+          <div class="card-title" style="margin-bottom:12px">OWASP Audit Findings</div>
+          <div id="secChecksList" style="display:grid;gap:9px"></div>
+        </div>
+
+        <div class="bento-card" style="margin-top:16px">
+          <div class="card-title" style="margin-bottom:8px">Real Server Request, Latency &amp; Attack Telemetry</div>
+          <div id="telemetryList" class="muted">Select a Studio project to view live HTTP latencies, errors, and blocked injection attempts.</div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. OBSIDIAN v5 AUTONOMOUS AI ==================== -->
+      <section data-page="obsidian" hidden>
+        <div class="sec-head">
+          <div>
+            <h2>Obsidian v5 — Autonomous Full-Stack AI Engineer</h2>
+            <p class="muted">Builds full-stack apps, reads &amp; patches project bugs, hardens OWASP security, and deploys to GitHub.</p>
+          </div>
+          <div class="row">
+            <select id="obsidianMode" style="width:auto;border-radius:999px;padding:8px 15px"></select>
+            <button class="btn soft small" id="clearChat" type="button">Clear History</button>
+          </div>
+        </div>
+
+        <div class="bento-card" id="chat">
+          <div id="chatHead">
+            <img class="logoimg" alt="Obsidian">
+            <div>
+              <b style="font-size:15px">Obsidian v5</b>
+              <div class="muted" style="font-size:12.5px" id="obSubStatus">Autonomous Tool-Calling Engineer · Ready</div>
+            </div>
+          </div>
+          <div id="msgs"></div>
+          <div id="chips"></div>
+          <form id="chatForm">
+            <input id="chatInput" placeholder="Tell Obsidian to build a full-stack app, fix any bug, harden security, or deploy to GitHub…" autocomplete="off" style="border-radius:999px">
+            <button class="btn coral" type="submit" id="chatSendBtn">Send ↗</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== 6. CONNECTED CLOUD ACCOUNTS ==================== -->
+      <section data-page="accounts" hidden>
+        <div class="sec-head">
+          <div>
+            <h2>Connected Cloud Accounts &amp; Encrypted Vault</h2>
+            <p class="muted">Tokens &amp; connection strings are encrypted locally with AES-256-GCM (120,000 PBKDF2 iterations).</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="bento-card">
+            <div class="card-head"><span class="card-title">GitHub Deployment</span><span class="badge" id="stGhBadge">Checking</span></div>
+            <p class="muted" style="margin-bottom:12px">Auto-creates repos, pushes full-stack code, and activates live GitHub Pages domains.</p>
+            <input type="password" id="accGhToken" placeholder="GitHub Personal Access Token (ghp_…)" style="margin-bottom:10px">
+            <div class="row">
+              <button class="btn small" type="button" id="saveGhBtn">Connect GitHub</button>
+              <button class="btn soft small" type="button" id="clearGhBtn">Disconnect</button>
+            </div>
+            <div class="muted" id="accGhMsg" style="margin-top:8px;font-size:12px"></div>
+          </div>
+
+          <div class="bento-card">
+            <div class="card-head"><span class="card-title">MongoDB Atlas / Cluster</span><span class="badge up" id="stMongoBadge">Active</span></div>
+            <p class="muted" style="margin-bottom:12px">Connect your MongoDB Atlas URI (`mongodb+srv://…`) or use Electron's built-in PC MongoDB store.</p>
+            <input type="password" id="accMongoUri" placeholder="mongodb+srv://<db_user>:<db_password>@cluster.mongodb.net/" style="margin-bottom:8px">
+            <input id="accMongoDb" placeholder="Database name (default: electron_app)" style="margin-bottom:10px">
+            <div class="row">
+              <button class="btn small" type="button" id="saveMongoBtn">Connect MongoDB</button>
+              <button class="btn soft small" type="button" id="clearMongoBtn">Use Local Store</button>
+            </div>
+            <div class="muted" id="accMongoMsg" style="margin-top:8px;font-size:12px"></div>
+          </div>
+
+          <div class="bento-card">
+            <div class="card-head"><span class="card-title">Microsoft Azure</span><span class="badge" id="stAzureBadge">Not linked</span></div>
+            <p class="muted" style="margin-bottom:12px">Save Azure Static Web Apps deployment token or resource group (+ auto-detects `az` CLI).</p>
+            <input type="password" id="accAzureToken" placeholder="Azure SWA Deployment Token / Webhook" style="margin-bottom:8px">
+            <input id="accAzureRg" placeholder="Resource Group (e.g. studyspot-rg)" style="margin-bottom:10px">
+            <div class="row">
+              <button class="btn small" type="button" id="saveAzureBtn">Save Azure</button>
+              <a class="btn soft small" href="https://portal.azure.com" target="_blank" rel="noopener">Portal ↗</a>
+            </div>
+            <div class="muted" id="accAzureMsg" style="margin-top:8px;font-size:12px"></div>
+          </div>
+
+          <div class="bento-card">
+            <div class="card-head"><span class="card-title">Amazon Web Services</span><span class="badge" id="stAwsBadge">Not linked</span></div>
+            <p class="muted" style="margin-bottom:12px">Save AWS Amplify deploy webhook or region profile (+ auto-detects `aws` CLI).</p>
+            <input type="password" id="accAwsToken" placeholder="AWS Amplify Webhook or Access Profile" style="margin-bottom:8px">
+            <input id="accAwsRegion" placeholder="AWS Region (e.g. ap-south-1)" style="margin-bottom:10px">
+            <div class="row">
+              <button class="btn small" type="button" id="saveAwsBtn">Save AWS</button>
+              <a class="btn soft small" href="https://console.aws.amazon.com" target="_blank" rel="noopener">Console ↗</a>
+            </div>
+            <div class="muted" id="accAwsMsg" style="margin-top:8px;font-size:12px"></div>
+          </div>
+
+          <div class="bento-card">
+            <div class="card-head"><span class="card-title">AI Brain Accelerator</span><span class="badge up" id="stAiBadge">Multi-Model</span></div>
+            <p class="muted" style="margin-bottom:10px">Optional: Add Gemini, Groq, OpenRouter, or OpenAI key for zero-latency unlimited builds.</p>
+            <select id="accAiProvider" style="margin-bottom:8px">
+              <option value="gemini">Google Gemini (gemini-2.5-flash)</option>
+              <option value="groq">Groq (llama-3.3-70b-versatile)</option>
+              <option value="openrouter">OpenRouter</option>
+              <option value="openai">OpenAI (gpt-4o-mini)</option>
+            </select>
+            <input type="password" id="accAiKey" placeholder="API Key (AES-256-GCM encrypted)" style="margin-bottom:10px">
+            <div class="row">
+              <button class="btn small" type="button" id="saveAiBtn">Save AI Key</button>
+              <button class="btn soft small" type="button" id="clearAiBtn">Use Free Chain</button>
+            </div>
+            <div class="muted" id="accAiMsg" style="margin-top:8px;font-size:12px"></div>
+          </div>
+
+          <div class="bento-card">
+            <div class="card-head"><span class="card-title">Local PC Engine</span><span class="badge" id="stPcBadge">Checking</span></div>
+            <p class="muted" style="margin-bottom:14px">Native Windows disk sync (`workspace/projects`), SQLite WAL MongoDB server, and deep HTTP header scanner on port 4747.</p>
+            <div class="row">
+              <button class="btn soft small" type="button" id="reprobeEngineBtn">Re-check Port 4747</button>
+              <button class="btn soft small" type="button" id="mountPcBtn2">Mount PC Folder</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. REPORTS & DATA ==================== -->
+      <section data-page="data" hidden>
+        <div class="sec-head">
+          <div>
+            <h2>Reports, Portable Workspace Backup &amp; Vault Security</h2>
+            <p class="muted">Export or import all full-stack projects, MongoDB collections, cloud sites, and Obsidian history.</p>
+          </div>
+        </div>
+        <div class="bento-card" style="display:grid;gap:16px">
+          <p class="muted">Carry your entire workspace across devices in a single JSON archive, or rotate your owner vault encryption password.</p>
+          <div class="row">
+            <a class="btn coral" href="Electron_Blueprint.html" target="_blank" rel="noopener">📘 Open Visual Blueprint Poster ↗</a>
+            <button class="btn" id="exportBtn" type="button">Export Full Workspace + MongoDB JSON</button>
+            <label class="btn soft" style="cursor:pointer">Import Workspace JSON<input type="file" id="importFile" accept=".json" hidden></label>
+            <button class="btn soft" id="resetPass" type="button">Rotate 2FA Password &amp; PIN</button>
+          </div>
+          <div class="muted" id="dataNote"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="drawer"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
